@@ -1,0 +1,8 @@
+Parameter,record_count,records_with_observation,total_observed_rows,missing_record_count
+DiasABP,4000,2799,145567,1201
+HR,4000,3937,228538,63
+MAP,4000,2792,145760,1208
+RespRate,4000,1101,55051,2899
+SaO2,4000,1792,8185,2208
+SysABP,4000,2799,145650,1201
+Temp,4000,3936,86405,64

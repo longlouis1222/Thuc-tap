@@ -1,0 +1,429 @@
+# KẾ HOẠCH THỰC NGHIỆM – PHYSIONET/CINC CHALLENGE 2012
+
+> **Phiên bản:** 1.0  
+> **Ngày lập:** 28/12/2026  
+> **Deadline báo cáo hiện tại:** 01/01/2027  
+> **Trạng thái tổng thể:** `BLOCKED_BY_GATE_1`  
+> **Dataset giai đoạn 1:** PhysioNet/Computing in Cardiology Challenge 2012  
+> **Dataset dự kiến giai đoạn 2:** MIMIC-IV (đang chờ phê duyệt quyền truy cập)
+> **Cập nhật:** 29/12/2026 – Giai đoạn 0 hoàn tất. Giai đoạn 1 hoàn tất Dataset Audit; GATE 1 không đạt do không quan sát được chuyển trạng thái `MechVent` và không đủ bằng chứng timestamp hóa biến cố.
+
+---
+
+## 1. Có thể giao kế hoạch này cho Agent chạy ngay không?
+
+**Có thể giao cho Agent bắt đầu ngay**, nhưng không nên yêu cầu Agent chạy toàn bộ pipeline huấn luyện ngay từ đầu. Kế hoạch có một cổng kiểm tra bắt buộc:
+
+1. Tải và kiểm tra dữ liệu Challenge 2012.
+2. Audit biến `MechVent` và xác minh có thể xác định thời điểm bắt đầu thở máy mới hay không.
+3. Chỉ khi nhãn sự kiện hợp lệ và số lượng mẫu đủ dùng mới tạo tập dữ liệu dự báo.
+4. Sau đó mới huấn luyện, đánh giá, giải thích và đánh giá cảnh báo.
+
+Nếu `MechVent` không đủ thông tin để xác định thời điểm khởi phát, Agent phải **dừng nhánh dự báo biến cố**, ghi nhận bằng chứng và báo cáo lại. Không được tự suy diễn nhãn từ giá trị thiếu, từ trạng thái thở máy tại một thời điểm đơn lẻ, hoặc tự thay bằng nhãn tử vong.
+
+### Chỉ dẫn bắt buộc cho Agent
+
+- Thực hiện tuần tự từng giai đoạn; không bỏ qua Dataset Audit.
+- Không tự thay đổi mục tiêu nghiên cứu, tên đề tài hoặc RQ1–RQ4.
+- Không tự đổi Outcome sang tử vong nội viện.
+- Không gộp `MechVent` và `In-hospital death` thành một nhãn tổng hợp.
+- Không khẳng định Challenge 2012 đánh giá đầy đủ Outcome tổng hợp của nghiên cứu.
+- Không tạo số liệu, kết quả, biểu đồ hoặc nhận xét thực nghiệm giả.
+- Mọi kết quả phải được sinh từ dữ liệu thực tế và có thể tái lập.
+- Lưu script, cấu hình, log, bảng kết quả và hình vào thư mục dự án.
+- Sau mỗi giai đoạn, cập nhật mục **Nhật ký tiến độ** ở cuối file này.
+- Nếu gặp vấn đề không thể giải quyết hoặc cần quyết định phương pháp luận, dừng và hỏi người dùng; không tự đưa ra giả định làm thay đổi nghiên cứu.
+
+---
+
+## 2. Mục tiêu và phạm vi
+
+### 2.1. Mục tiêu nghiên cứu tổng thể
+
+Xây dựng mô hình học máy theo thời gian có khả năng giải thích để phân tích chuỗi dấu hiệu sinh tồn, dự báo nguy cơ diễn biến xấu và hỗ trợ phát hiện sớm các trường hợp cần được nhân viên y tế chú ý trong quá trình theo dõi bệnh nhân.
+
+Luồng hệ thống:
+
+1. Thu thập chuỗi dấu hiệu sinh tồn.
+2. Làm sạch, chuẩn hóa và biểu diễn dữ liệu theo thời gian.
+3. Dùng mô hình học máy ước lượng nguy cơ.
+4. Giải thích các yếu tố đóng góp vào dự báo.
+5. Chuyển điểm nguy cơ thành mức cảnh báo theo ngưỡng được lựa chọn.
+6. Hiển thị thông tin và cảnh báo để hỗ trợ nhân viên y tế đánh giá.
+
+Hệ thống là công cụ hỗ trợ, không tự chẩn đoán, chỉ định điều trị hoặc thay thế quyết định chuyên môn.
+
+### 2.2. Vai trò của hai dataset
+
+| Giai đoạn | Dataset | Vai trò |
+|---|---|---|
+| Giai đoạn 1 | PhysioNet/CinC Challenge 2012 | Thực nghiệm tạm thời, kiểm tra pipeline và đánh giá một biến cố có thể quan sát được nếu dữ liệu đáp ứng điều kiện |
+| Giai đoạn 2 | MIMIC-IV | Dataset dự kiến cho thực nghiệm theo Outcome biến cố lâm sàng tổng hợp của nghiên cứu |
+
+Challenge 2012 không phải dataset thay thế tương đương MIMIC-IV. Kết quả của hai dataset phải trình bày tách biệt. Challenge 2012 có nguồn gốc từ MIMIC-II; không được mô tả đây là một nguồn dữ liệu độc lập với toàn bộ hệ sinh thái MIMIC.
+
+### 2.3. Outcome
+
+**Outcome mục tiêu của nghiên cứu:** biến cố lâm sàng tổng hợp, được định nghĩa và kiểm chứng trên dataset chính MIMIC-IV. Các ứng viên có thể gồm khởi phát hỗ trợ hô hấp xâm lấn, khởi phát thuốc vận mạch và biến cố lâm sàng nghiêm trọng khác có định nghĩa, timestamp đáng tin cậy.
+
+**Outcome tạm thời trên Challenge 2012:** khởi phát thở máy cơ học mới, chỉ được sử dụng nếu Dataset Audit xác nhận biến `MechVent` đủ khả năng xác định trạng thái và thời điểm chuyển sang thở máy.
+
+Không được gọi Outcome tạm thời này là Outcome tổng hợp. Không được gộp `MechVent` với `In-hospital death` để tạo nhãn composite.
+
+---
+
+## 3. Cấu hình thực nghiệm dự kiến trên Challenge 2012
+
+Các thông số dưới đây là **cấu hình khởi đầu cần xác minh**, không phải kết luận rằng dữ liệu chắc chắn đáp ứng.
+
+| Thành phần | Cấu hình dự kiến |
+|---|---|
+| Dataset | PhysioNet/CinC Challenge 2012 |
+| Tập có nhãn | Set A và file Outcomes tương ứng |
+| Đơn vị phân tích | Một lượt ICU, định danh bằng `RecordID` |
+| Dấu hiệu sinh tồn | HR, RespRate, SysABP, DiasABP, MAP, SaO2, Temp |
+| Observation Window | 24 giờ |
+| Prediction Horizon | 6 giờ |
+| Tần suất biểu diễn | Tổng hợp theo giờ |
+| Outcome tạm thời | Khởi phát thở máy mới qua `MechVent`, nếu hợp lệ |
+| Biểu diễn | Current-value, Temporal-feature, Sequence |
+| Mô hình ưu tiên | Logistic Regression, Random Forest, XGBoost |
+| Mô hình chuỗi thời gian | GRU; LSTM chỉ triển khai nếu còn đủ thời gian |
+| Giải thích | SHAP cho mô hình tương thích |
+| Chỉ số phân loại | PR-AUC, ROC-AUC, Recall, Precision, F1, Confusion Matrix |
+| Chỉ số cảnh báo | Event Recall, False Alerts, Detection Lead Time nếu timestamp đủ tin cậy |
+
+### Lưu ý về dữ liệu và cửa sổ thời gian
+
+Challenge 2012 cung cấp dữ liệu trong 48 giờ đầu của lượt ICU. Với Observation Window 24 giờ và Prediction Horizon 6 giờ, mỗi Index Time phải có đủ dữ liệu quan sát trước đó và đủ khả năng xác định Outcome trong 6 giờ tiếp theo. Không tự động xem các khoảng không có bản ghi là không xảy ra biến cố.
+
+Cần xác minh ý nghĩa mã hóa của `MechVent` từ tài liệu chính thức và dữ liệu thực tế trước khi diễn giải. Không được mặc định rằng mọi giá trị thiếu hoặc không có dòng dữ liệu tương ứng đều có nghĩa là `MechVent = 0`.
+
+---
+
+## 4. Cấu trúc thư mục và quản lý đầu ra
+
+Agent có thể điều chỉnh đường dẫn theo cấu trúc dự án hiện tại, nhưng cần giữ nguyên ý nghĩa thư mục:
+
+```text
+project/
+├── data/
+│   ├── raw/
+│   │   └── challenge-2012/
+│   ├── interim/
+│   └── processed/
+├── configs/
+│   └── challenge2012_config.yaml
+├── notebooks/
+│   ├── 01_dataset_audit.ipynb
+│   ├── 02_preprocessing.ipynb
+│   ├── 03_model_training.ipynb
+│   └── 04_evaluation_explainability.ipynb
+├── src/
+│   ├── data/
+│   ├── features/
+│   ├── labels/
+│   ├── models/
+│   ├── evaluation/
+│   └── visualization/
+├── reports/
+│   ├── dataset_audit/
+│   ├── experiments/
+│   └── figures/
+├── models/
+├── logs/
+└── docs/
+    └── CHALLENGE_2012_EXPERIMENT_PLAN.md
+```
+
+Quy tắc:
+
+- Không sửa trực tiếp dữ liệu raw.
+- Ghi lại phiên bản thư viện, cấu hình, random seed và thời điểm chạy.
+- Lưu danh sách `RecordID` của từng split để tái lập.
+- Lưu kết quả test riêng; không dùng test set để chọn mô hình hoặc threshold.
+- Không đưa dữ liệu nhạy cảm hoặc thông tin định danh cá nhân vào log/báo cáo.
+- Không commit dataset nếu giấy phép hoặc quy định dự án không cho phép.
+
+---
+
+## 5. Kế hoạch triển khai theo giai đoạn
+
+## Giai đoạn 0 – Kiểm tra môi trường
+
+**Trạng thái:** `COMPLETED`
+
+- [x] Xác định thư mục gốc dự án.
+- [x] Kiểm tra Python và môi trường ảo.
+- [x] Kiểm tra dung lượng ổ đĩa còn trống.
+- [x] Kiểm tra các thư viện cần thiết.
+- [x] Tạo cấu trúc thư mục đầu ra.
+- [x] Ghi lại phiên bản Python, OS và thư viện.
+
+**Đầu ra cần có:**
+- `environment.txt` hoặc `requirements.txt`.
+- Log kiểm tra môi trường.
+- Cấu trúc thư mục dự án.
+
+**Điều kiện hoàn thành:** Có thể chạy script Python và đọc/ghi dữ liệu trong thư mục dự án.
+
+## Giai đoạn 1 – Tải dữ liệu và Dataset Audit
+
+**Trạng thái:** `COMPLETED_WITH_GATE_1_NOT_MET`
+
+Nguồn chính thức: https://physionet.org/content/challenge-2012/1.0.0/
+
+- [x] Đọc điều khoản và xác nhận trang dataset được công khai.
+- [x] Tải dữ liệu Challenge 2012 từ nguồn chính thức.
+- [x] Xác minh file tải xuống và giải nén.
+- [x] Xác định chính xác Set A và file Outcomes tương ứng.
+- [ ] Đọc tài liệu mô tả các biến và mã giá trị.
+- [x] Thống kê số `RecordID`.
+- [x] Thống kê số lượng bản ghi theo từng biến.
+- [x] Kiểm tra timestamp, đơn vị đo, giá trị thiếu và giá trị bất thường.
+- [x] Thống kê mức độ đầy đủ của HR, RespRate, SysABP, DiasABP, MAP, SaO2 và Temp.
+- [x] Audit riêng `MechVent`: giá trị hợp lệ, giá trị thiếu, tần suất, thứ tự thời gian và chuyển trạng thái.
+- [x] Xác định số lượt ICU có thể quan sát được chuyển trạng thái từ chưa thở máy sang thở máy.
+- [x] Kiểm tra các chuyển trạng thái có xác định được thời điểm đủ tin cậy không.
+- [x] Kiểm tra có đủ 24 giờ quan sát trước Index Time và 6 giờ dự báo hay không.
+- [x] Thống kê số mẫu dương, âm và không xác định.
+- [x] Xuất báo cáo Dataset Audit.
+
+**Đầu ra cần có:**
+- `reports/dataset_audit/dataset_overview.csv`
+- `reports/dataset_audit/missingness.csv`
+- `reports/dataset_audit/mechvent_audit.csv`
+- `reports/dataset_audit/dataset_audit.md`
+- Hình thống kê chỉ khi được tạo từ dữ liệu thực.
+
+### Cổng quyết định GATE 1
+
+Chỉ tiếp tục tạo nhãn và huấn luyện nếu tất cả điều kiện sau được thỏa mãn:
+
+1. Ý nghĩa và mã hóa `MechVent` được xác minh từ tài liệu đáng tin cậy.
+2. Có thể xác định chuyển trạng thái sang thở máy mới với timestamp đủ tin cậy.
+3. Có đủ mẫu có cửa sổ quan sát và dự báo hợp lệ.
+4. Số lượng mẫu dương không quá ít đến mức không thể đánh giá có ý nghĩa.
+5. Quy tắc xác định nhãn không dựa trên suy đoán từ missing values.
+
+Nếu không đạt GATE 1:
+- Dừng nhánh dự báo sự kiện thở máy.
+- Không tự thay nhãn bằng tử vong nội viện.
+- Không tạo nhãn composite giả.
+- Báo cáo rõ những điều kiện không đạt và bằng chứng thống kê.
+- Chỉ tiếp tục các thử nghiệm kỹ thuật tiền xử lý/biểu diễn dữ liệu nếu chúng vẫn có giá trị, đồng thời ghi rõ không phải đánh giá dự báo biến cố.
+
+## Giai đoạn 2 – Xây dựng nhãn và tiền xử lý
+
+**Trạng thái:** `BLOCKED_BY_GATE_1`
+
+Chỉ thực hiện sau khi GATE 1 đạt.
+
+- [ ] Chốt định nghĩa Index Time.
+- [ ] Xác định quy tắc loại lượt ICU đã thở máy trước Index Time.
+- [ ] Xác định quy tắc xử lý trạng thái `MechVent` không rõ.
+- [ ] Tạo nhãn 1 nếu khởi phát thở máy mới trong Prediction Horizon.
+- [ ] Tạo nhãn 0 nếu đủ thông tin theo dõi và không xảy ra sự kiện trong Prediction Horizon.
+- [ ] Loại hoặc đánh dấu không xác định các trường hợp không đủ thông tin theo quy tắc đã định trước.
+- [ ] Chuẩn hóa timestamp và đơn vị.
+- [ ] Tổng hợp các chỉ số theo giờ.
+- [ ] Xử lý missing values; chỉ fit tham số imputation trên train set.
+- [ ] Xử lý outliers theo quy tắc được ghi lại.
+- [ ] Tạo Current-value representation.
+- [ ] Tạo Temporal-feature representation (rolling statistics, delta, slope, missingness).
+- [ ] Tạo Sequence representation.
+- [ ] Kiểm tra leakage và phân phối nhãn.
+- [ ] Lưu tập dữ liệu đã xử lý và metadata.
+
+**Lưu ý chống leakage:**
+- Chỉ sử dụng thông tin có sẵn tại hoặc trước Index Time.
+- Không sử dụng biến hoặc bản ghi được tạo sau Index Time làm feature.
+- Không dùng thông tin trong Prediction Horizon làm đầu vào.
+- Imputation, scaling, feature selection và tuning chỉ được fit trên train hoặc validation theo quy trình phù hợp; tuyệt đối không fit trên test.
+- Sinh cửa sổ sau khi đã chia `RecordID` vào các split để tránh cùng lượt ICU xuất hiện ở nhiều tập.
+
+## Giai đoạn 3 – Chia dữ liệu và huấn luyện mô hình
+
+**Trạng thái:** `BLOCKED_BY_GIAI_DOAN_2`
+
+- [ ] Chia train/validation/test theo `RecordID`.
+- [ ] Tỷ lệ khởi đầu 70/15/15 nếu số lượng mẫu cho phép.
+- [ ] Dùng stratification nếu khả thi và ghi lại trường hợp không thể stratify.
+- [ ] Lưu danh sách RecordID của từng split.
+- [ ] Huấn luyện Logistic Regression.
+- [ ] Huấn luyện Random Forest.
+- [ ] Huấn luyện XGBoost.
+- [ ] Chọn mô hình tốt nhất trên validation theo tiêu chí đã xác định, ưu tiên PR-AUC.
+- [ ] Xử lý mất cân bằng chỉ trên train set.
+- [ ] Tối ưu tham số bằng train/validation.
+- [ ] Chọn threshold trên validation.
+- [ ] Đánh giá cuối cùng một lần trên test.
+- [ ] Lưu model, preprocessing pipeline, config và log.
+
+GRU là phần mở rộng sau khi có baseline đáng tin cậy. LSTM không bắt buộc nếu thời gian hoặc tài nguyên hạn chế.
+
+## Giai đoạn 4 – Đánh giá mô hình
+
+**Trạng thái:** `BLOCKED_BY_GIAI_DOAN_3`
+
+- [ ] Tính PR-AUC.
+- [ ] Tính ROC-AUC.
+- [ ] Tính Recall, Precision và F1.
+- [ ] Tạo Confusion Matrix.
+- [ ] Báo cáo kết quả trên validation và test tách biệt.
+- [ ] So sánh Current-value, Temporal-feature và Sequence.
+- [ ] So sánh LR, RF và XGBoost.
+- [ ] Báo cáo số lượng mẫu và tỷ lệ nhãn đi kèm từng kết quả.
+- [ ] Ghi nhận độ bất định hoặc khoảng tin cậy nếu triển khai được phù hợp.
+
+Không tuyên bố mô hình tốt nhất nếu chưa có kết quả test. Không chọn threshold dựa trên test set.
+
+## Giai đoạn 5 – Giải thích mô hình và đánh giá cảnh báo
+
+**Trạng thái:** `BLOCKED_BY_GIAI_DOAN_4`
+
+- [ ] Chạy SHAP cho mô hình phù hợp.
+- [ ] Tạo biểu đồ SHAP global từ dữ liệu thực.
+- [ ] Phân tích một số trường hợp dự báo cụ thể.
+- [ ] Diễn giải feature contribution là mức đóng góp vào dự báo, không phải quan hệ nhân quả.
+- [ ] Xây dựng quy tắc gom các cảnh báo liên tiếp thành alert episode.
+- [ ] Xác định quy tắc ghép alert episode với sự kiện.
+- [ ] Tính Event Recall nếu định nghĩa sự kiện và timestamp đủ tin cậy.
+- [ ] Tính False Alerts theo lượt ICU hoặc theo thời gian theo dõi.
+- [ ] Tính Detection Lead Time chỉ khi timestamp khởi phát sự kiện đủ chính xác.
+- [ ] Phân tích đánh đổi giữa Recall và gánh nặng cảnh báo.
+- [ ] Ghi rõ ngưỡng được chọn trên validation, không tối ưu trên test.
+
+Nếu không thể xác định timestamp sự kiện đáng tin cậy, không báo cáo Detection Lead Time như một chỉ số đã được đo lường.
+
+## Giai đoạn 6 – Hoàn thiện báo cáo
+
+**Trạng thái:** `IN_PROGRESS`
+
+- [x] Cập nhật mục 2.1: dataset hai giai đoạn và Outcome riêng cho Challenge 2012.
+- [ ] Cập nhật mục 2.2: quy tắc xử lý `MechVent`, timestamp và missingness.
+- [ ] Giữ mục 2.3: Current-value, Temporal-feature, Sequence.
+- [ ] Cập nhật mục 2.4: mô hình đã thực sự triển khai.
+- [ ] Cập nhật mục 2.5: chia theo RecordID, kiểm soát leakage.
+- [ ] Giữ mục 2.6: SHAP, nhưng chỉ điền kết quả khi đã chạy.
+- [ ] Cập nhật mục 2.7: đánh giá cảnh báo theo khả năng của dataset.
+- [ ] Cập nhật mục 2.8: quy trình thực nghiệm hai giai đoạn.
+- [x] Cập nhật mục 3.1: trạng thái dataset, pipeline và thực nghiệm thực tế.
+- [x] Điền trạng thái không có kết quả mô hình thực tế vào mục 3.2.
+- [x] Ghi rõ không có biểu đồ SHAP thực tế trong mục 3.3.
+- [x] Ghi rõ không có chỉ số cảnh báo đã tính được trong mục 3.4.
+- [ ] Thảo luận giới hạn của Challenge 2012 trong mục 3.5.
+- [ ] Ghi rõ MIMIC-IV đang chờ quyền truy cập và là kế hoạch bổ sung.
+- [ ] Không viết kết luận vượt quá bằng chứng thực nghiệm.
+- [ ] Kiểm tra tính nhất quán giữa tên đề tài, RQ1–RQ4, Outcome và kết luận.
+
+---
+
+## 6. Tiêu chí nghiệm thu tối thiểu trước deadline
+
+Ưu tiên hoàn thành theo thứ tự:
+
+### Mức bắt buộc
+- [ ] Dataset Audit có thể tái lập.
+- [ ] Có kết luận đạt/không đạt về khả năng tạo nhãn thở máy mới.
+- [ ] Nếu đạt GATE 1: có tập dữ liệu train/validation/test không leakage.
+- [ ] Có ít nhất một baseline LR được huấn luyện và đánh giá đúng quy trình.
+- [ ] Có ít nhất một mô hình cây (RF hoặc XGBoost) nếu thời gian cho phép.
+- [ ] Có các metric thực tế và mô tả giới hạn.
+- [ ] Báo cáo phân biệt rõ kết quả Challenge 2012 với kế hoạch MIMIC-IV.
+
+### Mức mở rộng nếu còn thời gian
+- [ ] So sánh đầy đủ LR, RF và XGBoost.
+- [ ] GRU.
+- [ ] SHAP global/local.
+- [ ] Event Recall, False Alerts và Detection Lead Time.
+- [ ] Hình minh họa giao diện/prototype, ghi rõ là thiết kế minh họa nếu chưa tích hợp mô hình chạy thật.
+
+**Không đánh đổi tính trung thực khoa học để hoàn thành checklist.** Nếu GATE 1 không đạt, kết quả audit trung thực vẫn là một kết quả có giá trị; phải mô tả đúng rằng thực nghiệm dự báo sự kiện chưa thể tiến hành trên dataset này.
+
+---
+
+## 7. Quy tắc cập nhật tiến độ sau mỗi lần Agent làm việc
+
+Sau mỗi lần chạy hoặc hoàn thành một tác vụ, Agent phải cập nhật:
+
+1. Trạng thái tổng thể.
+2. Checklist của giai đoạn vừa thực hiện.
+3. Ngày/giờ thực hiện.
+4. Lệnh hoặc script đã chạy.
+5. File đầu ra đã tạo.
+6. Số liệu quan trọng được sinh ra từ dữ liệu thực.
+7. Lỗi hoặc giới hạn gặp phải.
+8. Quyết định tiếp theo và lý do.
+
+Không xóa lịch sử cập nhật cũ. Nếu thay đổi phương pháp, ghi vào nhật ký và nêu lý do; không âm thầm sửa định nghĩa nhãn hoặc cấu hình đã dùng.
+
+### Trạng thái chuẩn
+
+- `NOT_STARTED`: chưa bắt đầu.
+- `IN_PROGRESS`: đang thực hiện.
+- `BLOCKED`: bị chặn bởi điều kiện hoặc lỗi.
+- `BLOCKED_BY_GATE_1`: chưa đạt điều kiện tạo nhãn.
+- `COMPLETED`: hoàn thành và có đầu ra kiểm chứng.
+- `NOT_APPLICABLE`: không áp dụng, phải ghi lý do.
+
+---
+
+## 8. Nhật ký tiến độ
+
+> Agent: thêm bản ghi mới lên đầu danh sách mỗi khi cập nhật. Không ghi số liệu nếu chưa có file đầu ra xác minh.
+
+### Log 001 – Hoàn tất Giai đoạn 0 và Dataset Audit
+
+- **Ngày:** 29/12/2026
+- **Trạng thái:** `BLOCKED_BY_GATE_1`
+- **Lệnh:** `python src\data\dataset_audit.py`
+- **Đầu ra:** `reports/dataset_audit/dataset_audit.md`, `dataset_overview.csv`, `missingness.csv`, `missingness_summary.csv`, `mechvent_audit.csv`, `dataset_errors.csv`
+- **Số liệu:** 4000 RecordID; 3989 lượt có ít nhất 24 giờ; 76 lượt có ít nhất 48 giờ; 2529 lượt có ít nhất một quan sát `MechVent=1`; 0 chuyển trạng thái quan sát được `0 -> 1`; 0 chuyển trạng thái quan sát được `1 -> 0`; 0 lỗi phân tích file.
+- **Hạn chế:** Không xác minh được mã hóa chính thức và timestamp đủ tin cậy để định nghĩa khởi phát thở máy mới. Các dòng thiếu `MechVent` không được chuyển thành giá trị 0.
+- **Quyết định:** Dừng nhánh dự báo khởi phát thở máy, không thay Outcome bằng tử vong trong viện và không tạo nhãn composite. Tiếp theo chỉ có thể thực hiện kỹ thuật tiền xử lý/biểu diễn nếu vẫn có giá trị, với ghi chú rõ không phải đánh giá dự báo biến cố, hoặc chờ thêm bằng chứng mã hóa dữ liệu.
+
+### Log 002 – Hoàn thiện bản nộp nhanh
+
+- **Ngày:** 29/12/2026
+- **Trạng thái trước:** `BLOCKED_BY_GATE_1`
+- **Trạng thái sau:** `BLOCKED_BY_GATE_1`
+- **Tác vụ đã thực hiện:** Cập nhật bản thảo báo cáo, tạo trạng thái nộp nhanh, bổ sung hash tài liệu chính thức vào Dataset Audit và chạy lại audit.
+- **Script/lệnh đã chạy:** `python src\data\dataset_audit.py`
+- **File đầu ra:** `reports/dataset_audit/dataset_audit.md`, `reports/dataset_audit/dataset_overview.csv`, `reports/dataset_audit/missingness.csv`, `reports/dataset_audit/missingness_summary.csv`, `reports/dataset_audit/mechvent_audit.csv`, `reports/SUBMISSION_STATUS_31_12_2026.md`
+- **Quyết định:** Không huấn luyện mô hình thay Outcome. Giữ MIMIC-IV làm dataset chính và tiếp tục sau Credentialing.
+- **Bước tiếp theo:** Kiểm tra lại báo cáo trước nộp, bám sát hạn 31/12/2026.
+
+### Log 000 – Khởi tạo kế hoạch
+
+- **Ngày:** 28/12/2026
+- **Trạng thái:** `NOT_STARTED`
+- **Nội dung:** Khởi tạo kế hoạch thực nghiệm Challenge 2012 theo hướng Outcome tạm thời là khởi phát thở máy mới, có GATE 1 bắt buộc.
+- **Kết quả:** Chưa chạy dữ liệu, chưa có kết quả thực nghiệm.
+
+### Mẫu log cho lần cập nhật tiếp theo
+
+```text
+### Log XXX – [Tên tác vụ]
+
+- **Ngày/giờ:**
+- **Trạng thái trước:**
+- **Trạng thái sau:**
+- **Tác vụ đã thực hiện:**
+- **Script/lệnh đã chạy:**
+- **File đầu ra:**
+- **Kết quả thực tế:**
+- **Lỗi/giới hạn:**
+- **Quyết định:**
+- **Bước tiếp theo:**
+```
+
+---
+
+## 9. Tài liệu tham khảo và nguồn dữ liệu
+
+- PhysioNet Challenge 2012: https://physionet.org/content/challenge-2012/1.0.0/
+- Challenge 2012 description: https://physionet.org/content/challenge-2012/1.0.0/
+- PhysioNet general information: https://physionet.org/
+
+Agent phải ưu tiên tài liệu chính thức của PhysioNet để xác minh định nghĩa biến, mã hóa, giấy phép và điều kiện truy cập. Nếu tài liệu và dữ liệu thực tế có điểm không nhất quán, ghi nhận và yêu cầu xác minh; không tự chọn cách diễn giải thuận tiện.

@@ -1,0 +1,38 @@
+# Trạng thái nộp nhanh – 31/12/2026
+
+## Khuyến nghị
+
+Nộp báo cáo theo nội dung đã hoàn thiện và ghi minh bạch phần thực nghiệm MIMIC-IV đang chờ quyền truy cập. Không thay đổi tên đề tài, RQ1–RQ4 hoặc Outcome để chạy mô hình nhanh.
+
+## Đã hoàn thành
+
+- Tải Set A và Outcomes-a từ nguồn chính thức của PhysioNet.
+- Giải nén, phân tích 4000 RecordID.
+- Tạo báo cáo Dataset Audit tái lập.
+- Xác nhận GATE 1 không đạt.
+- Cập nhật bản thảo báo cáo để nêu rõ trạng thái thực nghiệm.
+
+## Kết quả audit
+
+- 4000 RecordID.
+- 3989 RecordID có ít nhất 24 giờ dữ liệu.
+- 2529 RecordID có ít nhất một quan sát `MechVent=1`.
+- 0 quan sát chuyển trạng thái `0 -> 1`.
+- 0 quan sát chuyển trạng thái `1 -> 0`.
+- 0 lỗi phân tích file.
+
+## Quyết định khoa học
+
+- Dừng dự báo khởi phát thở máy trên Challenge 2012.
+- Không thay Outcome bằng tử vong trong viện.
+- Không gộp MechVent với In-hospital death.
+- Không báo cáo metric, SHAP hoặc cảnh báo giả.
+- Tiếp tục Outcome tổng hợp chỉ trên MIMIC-IV sau khi được cấp quyền và audit dữ liệu.
+
+## Nội dung cần nộp
+
+1. Bản thảo báo cáo hiện có.
+2. Phần cơ sở lý thuyết và phương pháp.
+3. Phần dataset audit Challenge 2012 và GATE 1.
+4. Phần hạn chế do MIMIC-IV đang chờ Credentialing.
+5. Mã audit, bảng thống kê và nhật ký chạy.

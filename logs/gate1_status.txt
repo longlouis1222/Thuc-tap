@@ -1,0 +1,9 @@
+Date: 2026-12-29
+Status: BLOCKED_BY_GATE_1
+Dataset: PhysioNet/CinC Challenge 2012 Set A
+RecordIDs: 4000
+ParseErrors: 0
+MechVentObservedRecords: 2529
+Observed0To1Transitions: 0
+Observed1To0Transitions: 0
+Decision: Stop mechanical-ventilation event prediction branch.

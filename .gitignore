@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local configuration and credentials
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+
+# Datasets and extracted data
+/data/
+*.zip
+*.tar
+*.tar.gz
+*.gz
+
+# Model artifacts and runtime output
+/models/
+*.log
+/checkpoints/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Generated or temporary office files
+~$*
+*.tmp
+*.bak
+
+# Downloaded report and dataset artifacts
+reports/dataset_audit/*.pdf
+
+# Binary/source reference documents
+REF/*.pdf
+REF/*.doc
+REF/*.docx
+REF/*.xlsx
