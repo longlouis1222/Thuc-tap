@@ -17,6 +17,7 @@ Nộp báo cáo theo nội dung đã hoàn thiện và ghi minh bạch phần th
 - Tạo báo cáo Dataset Audit tái lập.
 - Xác nhận GATE 1 không đạt.
 - Cập nhật bản thảo báo cáo để nêu rõ trạng thái thực nghiệm.
+- Hoàn thiện giải thích phương pháp, giới hạn và kết luận không vượt quá bằng chứng audit.
 
 ## Kết quả audit
 

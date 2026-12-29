@@ -299,24 +299,26 @@ Nếu không thể xác định timestamp sự kiện đáng tin cậy, không b
 
 ## Giai đoạn 6 – Hoàn thiện báo cáo
 
-**Trạng thái:** `IN_PROGRESS`
+**Trạng thái:** `COMPLETED_WITH_LIMITATIONS`
 
 - [x] Cập nhật mục 2.1: dataset hai giai đoạn và Outcome riêng cho Challenge 2012.
-- [ ] Cập nhật mục 2.2: quy tắc xử lý `MechVent`, timestamp và missingness.
-- [ ] Giữ mục 2.3: Current-value, Temporal-feature, Sequence.
-- [ ] Cập nhật mục 2.4: mô hình đã thực sự triển khai.
-- [ ] Cập nhật mục 2.5: chia theo RecordID, kiểm soát leakage.
-- [ ] Giữ mục 2.6: SHAP, nhưng chỉ điền kết quả khi đã chạy.
-- [ ] Cập nhật mục 2.7: đánh giá cảnh báo theo khả năng của dataset.
-- [ ] Cập nhật mục 2.8: quy trình thực nghiệm hai giai đoạn.
+- [x] Cập nhật mục 2.2: quy tắc xử lý `MechVent`, timestamp và missingness.
+- [x] Giữ mục 2.3: Current-value, Temporal-feature, Sequence và đánh dấu chưa tạo trên Challenge 2012.
+- [x] Cập nhật mục 2.4: mô hình dự kiến và ghi rõ chưa huấn luyện do GATE 1.
+- [x] Cập nhật mục 2.5: chia theo RecordID, kiểm soát leakage; ghi rõ chưa thực hiện split huấn luyện.
+- [x] Giữ mục 2.6: SHAP, nhưng chỉ điền kết quả khi đã chạy.
+- [x] Cập nhật mục 2.7: ghi rõ không có đánh giá cảnh báo nếu thiếu nhãn/timestamp.
+- [x] Cập nhật mục 2.8: quy trình tổng thể và điểm dừng theo GATE 1.
 - [x] Cập nhật mục 3.1: trạng thái dataset, pipeline và thực nghiệm thực tế.
 - [x] Điền trạng thái không có kết quả mô hình thực tế vào mục 3.2.
 - [x] Ghi rõ không có biểu đồ SHAP thực tế trong mục 3.3.
 - [x] Ghi rõ không có chỉ số cảnh báo đã tính được trong mục 3.4.
-- [ ] Thảo luận giới hạn của Challenge 2012 trong mục 3.5.
-- [ ] Ghi rõ MIMIC-IV đang chờ quyền truy cập và là kế hoạch bổ sung.
-- [ ] Không viết kết luận vượt quá bằng chứng thực nghiệm.
-- [ ] Kiểm tra tính nhất quán giữa tên đề tài, RQ1–RQ4, Outcome và kết luận.
+- [x] Thảo luận giới hạn của Challenge 2012 trong mục 3.5.
+- [x] Ghi rõ MIMIC-IV đang chờ quyền truy cập và là dataset nghiên cứu chính.
+- [x] Không viết kết luận vượt quá bằng chứng thực nghiệm.
+- [x] Kiểm tra tính nhất quán giữa tên đề tài, RQ1–RQ4, Outcome và kết luận.
+
+**Giới hạn còn lại trước khi nộp:** kiểm tra định dạng cuối cùng theo mẫu của Khoa; thực nghiệm MIMIC-IV và trả lời RQ1–RQ4 bị phụ thuộc vào quyền truy cập và Dataset Audit trên bộ dữ liệu chính.
 
 ---
 
@@ -405,6 +407,17 @@ Không xóa lịch sử cập nhật cũ. Nếu thay đổi phương pháp, ghi 
 - **File đầu ra:** `README.md`, `setup.ps1`, `src/data/download_challenge2012.py`, báo cáo Dataset Audit cập nhật.
 - **Kết quả thực tế:** Download được 4000 file Set A; SHA-256 khớp; 3989 RecordID có ít nhất 24 giờ; 0 chuyển trạng thái MechVent 0 -> 1.
 - **Quyết định:** Clone mới có thể tự tải dữ liệu và chạy audit; không thay đổi GATE 1 hoặc Outcome.
+
+### Log 004 – Hoàn thiện phương pháp và thảo luận
+
+- **Ngày:** 29/12/2026
+- **Trạng thái trước:** `BLOCKED_BY_GATE_1`
+- **Trạng thái sau:** `BLOCKED_BY_GATE_1`
+- **Tác vụ đã thực hiện:** Làm rõ xử lý timestamp/missingness, trạng thái các mô hình và metric chưa chạy, quy trình dừng tại GATE 1, hạn chế dataset và kết luận/hướng phát triển.
+- **File đầu ra:** `REF/Ban_thao_bao_cao_TTTN_MIMIC_IV_v0_1.md`
+- **Kết quả thực tế:** Không bổ sung số liệu hoặc kết luận ngoài các kết quả Dataset Audit đã xác minh.
+- **Giới hạn:** MIMIC-IV vẫn đang chờ quyền truy cập; RQ1–RQ4 chưa được trả lời bằng thực nghiệm.
+- **Bước tiếp theo:** Soát định dạng theo mẫu nộp chính thức và xác nhận với giảng viên hướng dẫn việc nộp báo cáo khi dataset chính đang chờ Credentialing.
 
 ### Log 000 – Khởi tạo kế hoạch
 

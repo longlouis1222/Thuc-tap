@@ -7,7 +7,7 @@
 **Dataset dự kiến:** MIMIC-IV v3.1 – đang chờ PhysioNet Credentialing.
 **Thời điểm khẩn trương:** Báo cáo nộp theo deadline 31/12/2026; phần thực nghiệm MIMIC-IV chưa thể kết luận trong thời điểm này.
 
-> **Quy ước học thuật:** Bản thảo này phân biệt nội dung phương pháp, dữ liệu mô phỏng và kết quả trên MIMIC-IV. Dữ liệu tổng hợp chỉ dùng kiểm thử pipeline; không được trình bày như dữ liệu bệnh nhân thật hoặc dùng để kết luận nghiên cứu. Các thông tin phụ thuộc dữ liệu thực tế được đánh dấu [CẦN XÁC NHẬN SAU DATASET AUDIT].
+> **Quy ước học thuật:** Bản thảo này phân biệt nội dung phương pháp, dữ liệu mô phỏng và kết quả trên MIMIC-IV. Dữ liệu tổng hợp chỉ dùng kiểm thử pipeline; không được trình bày như dữ liệu bệnh nhân thật hoặc dùng để kết luận nghiên cứu. Các nội dung phụ thuộc dữ liệu thực tế được ghi rõ là dự kiến hoặc chưa xác nhận.
 
 # I. KẾ HOẠCH TRIỂN KHAI SONG SONG
 
@@ -156,21 +156,23 @@ Không điền giá trị cụ thể trước khi kiểm tra dữ liệu và xá
 
 ## 2.2. Tiền xử lý và chuẩn bị dữ liệu
 
-Quy trình dự kiến: kiểm tra schema, kiểu dữ liệu, đơn vị đo và khóa liên kết; ánh xạ `itemid`; kiểm tra missing values, bản ghi trùng và giá trị ngoài phạm vi hợp lý; chuẩn hóa đơn vị; căn chỉnh thời gian; tạo observation window; xây dựng nhãn theo outcome/horizon; chia train/validation/test để tránh leakage.
+Quy trình dự kiến trên MIMIC-IV gồm: kiểm tra schema, kiểu dữ liệu, đơn vị đo và khóa liên kết; ánh xạ `itemid`; kiểm tra missing values, bản ghi trùng và giá trị ngoài phạm vi hợp lý; chuẩn hóa đơn vị; căn chỉnh thời gian; xác định cohort và index time; xây dựng nhãn theo outcome/horizon; chia train/validation/test để tránh leakage.
 
-Các tham số tiền xử lý như imputation, scaling và lựa chọn đặc trưng phải được ước lượng trên train rồi áp dụng cho validation/test. Không sử dụng thông tin tương lai của index time để tạo đặc trưng đầu vào.
+Trong audit Challenge 2012, các tệp Set A được đọc theo cấu trúc `Time, Parameter, Value`; timestamp được đổi sang giờ tương đối để thống kê thời lượng và thứ tự quan sát. Audit đếm riêng biến `MechVent` thực sự xuất hiện trong file. Không điền giá trị cho bản ghi thiếu, không nội suy trạng thái thở máy và không coi thiếu dòng là `MechVent=0`. Kết quả kiểm tra cấu trúc được dùng để quyết định tính khả thi của outcome, không tạo ra tập huấn luyện.
+
+Các tham số tiền xử lý như imputation, scaling và lựa chọn đặc trưng phải được ước lượng trên train rồi áp dụng cho validation/test. Không sử dụng thông tin tương lai của index time để tạo đặc trưng đầu vào. Các bước này chưa được fit trên dữ liệu Challenge 2012 vì GATE 1 không đạt.
 
 ## 2.3. Xây dựng temporal representations
 
-- Current-value: giá trị gần nhất trước hoặc tại index time theo quy tắc đã định.
-- Temporal-feature: đặc trưng thống kê và xu hướng được tính hoàn toàn trong observation window.
-- Sequence: chuỗi giá trị theo các mốc thời gian, có quy tắc xử lý khoảng trống và độ dài chuỗi.
+- Current-value: giá trị gần nhất trước hoặc tại index time theo quy tắc đã định; chưa tạo trên dữ liệu này.
+- Temporal-feature: đặc trưng thống kê và xu hướng được tính hoàn toàn trong observation window; chưa tạo trên dữ liệu này.
+- Sequence: chuỗi giá trị theo các mốc thời gian, có quy tắc xử lý khoảng trống và độ dài chuỗi; chưa tạo trên dữ liệu này.
 
 Các representation phải dùng cùng cohort, index time, outcome, prediction horizon và cách chia tập để bảo đảm so sánh công bằng.
 
 ## 2.4. Xây dựng mô hình dự báo
 
-Nhóm mô hình dự kiến gồm Logistic Regression làm baseline; Random Forest và/hoặc Gradient Boosting cho nhóm tree-based; LSTM hoặc GRU cho sequence representation nếu dữ liệu đáp ứng yêu cầu. Huấn luyện trên train, lựa chọn cấu hình trên validation và báo cáo cuối cùng trên test. Không sử dụng test set để điều chỉnh siêu tham số hoặc chọn ngưỡng.
+Nhóm mô hình dự kiến gồm Logistic Regression làm baseline; Random Forest và/hoặc Gradient Boosting cho nhóm tree-based; LSTM hoặc GRU cho sequence representation nếu dữ liệu đáp ứng yêu cầu. Huấn luyện trên train, lựa chọn cấu hình trên validation và báo cáo cuối cùng trên test. Không sử dụng test set để điều chỉnh siêu tham số hoặc chọn ngưỡng. Trong thực nghiệm Challenge 2012 lần này không có mô hình nào được huấn luyện vì chưa xác định được nhãn sự kiện thở máy mới đủ tin cậy.
 
 ## 2.5. Thiết kế thực nghiệm và đánh giá
 
@@ -183,23 +185,27 @@ Nhóm mô hình dự kiến gồm Logistic Regression làm baseline; Random Fore
 
 Cần báo cáo số lượng mẫu và tỷ lệ outcome. Với dữ liệu mất cân bằng, không sử dụng accuracy làm chỉ số duy nhất.
 
+Các chỉ số trong bảng là kế hoạch đánh giá sau khi outcome được xác lập. Không có AUROC, AUPRC, sensitivity, PPV, calibration, threshold hoặc false-alarm metric nào được tính cho Challenge 2012 trong đợt audit này.
+
 ## 2.6. Explainable AI
 
-SHAP dự kiến được sử dụng để phân tích đóng góp đặc trưng ở mức tổng thể và cá thể. Với temporal-feature representation, phân tích các đặc trưng như mức thay đổi, độ dốc, trung bình cửa sổ và biến thiên. Với sequence model, kỹ thuật giải thích cần phù hợp kiến trúc; không mặc định áp dụng giống hệt cho mọi mô hình.
+SHAP dự kiến được sử dụng để phân tích đóng góp đặc trưng ở mức tổng thể và cá thể. Với temporal-feature representation, phân tích các đặc trưng như mức thay đổi, độ dốc, trung bình cửa sổ và biến thiên. Với sequence model, kỹ thuật giải thích cần phù hợp kiến trúc; không mặc định áp dụng giống hệt cho mọi mô hình. Vì không huấn luyện mô hình trên Challenge 2012, nghiên cứu chưa có kết quả SHAP.
 
 ## 2.7. Đánh giá alert threshold và false-alarm burden
 
-Khảo sát nhiều ngưỡng xác suất. Tại mỗi ngưỡng, tính sensitivity, PPV, số cảnh báo, số cảnh báo sai và detection lead time theo quy tắc đếm đã định trước. Cần quy định cách gộp các dự báo liên tiếp thành một episode cảnh báo, cooldown nếu sử dụng và cách xác định cảnh báo sớm nhất trước outcome.
+Sau khi xác lập outcome và huấn luyện mô hình, khảo sát nhiều ngưỡng xác suất. Tại mỗi ngưỡng, tính sensitivity, PPV, số cảnh báo, số cảnh báo sai và detection lead time theo quy tắc đếm đã định trước. Cần quy định cách gộp các dự báo liên tiếp thành một episode cảnh báo, cooldown nếu sử dụng và cách xác định cảnh báo sớm nhất trước outcome. Đợt audit này không sinh score hoặc timestamp sự kiện, do đó không có đánh giá cảnh báo.
 
 ## 2.8. Quy trình tổng thể
 
-**Dataset Audit → Cohort Construction → Data Preprocessing → Temporal Representation → Model Training → Prediction & Calibration Evaluation → Explainable AI → Alert Threshold Analysis → Lead Time & False-Alarm Evaluation → Prototype.**
+Quy trình đầy đủ dự kiến: **Dataset Audit → Cohort Construction → Data Preprocessing → Temporal Representation → Model Training → Prediction & Calibration Evaluation → Explainable AI → Alert Threshold Analysis → Lead Time & False-Alarm Evaluation → Prototype.**
+
+Với Challenge 2012, quy trình dừng sau Dataset Audit vì GATE 1 không đạt. Bước tiếp theo cho câu hỏi nghiên cứu chính là kiểm tra quyền truy cập MIMIC-IV; sau khi được cấp quyền, phải audit outcome trên dataset chính trước khi tiếp tục các bước còn lại. Các phép thử kỹ thuật không có outcome, nếu được thực hiện, chỉ được báo cáo riêng và không trả lời RQ1–RQ4.
 
 ---
 
 # CHƯƠNG 3. THỰC NGHIỆM, KẾT QUẢ VÀ ĐÁNH GIÁ
 
-> Chương 3 hiện là khung nội dung. Chỉ điền số liệu MIMIC-IV sau khi thực nghiệm thật hoàn tất.
+> Kết quả dưới đây giới hạn ở Dataset Audit Challenge 2012. Chưa có kết quả dự báo MIMIC-IV; không diễn giải nội dung này như đánh giá hiệu năng mô hình.
 
 ## 3.1. Thiết kế thực nghiệm và phân tích dữ liệu
 - Môi trường thực nghiệm: Python 3.12.10; dữ liệu Set A được tải từ nguồn chính thức của PhysioNet.
@@ -228,7 +234,17 @@ Kết luận: thực nghiệm dự báo khởi phát thở máy bằng Challenge
 
 ## 3.5. Thảo luận, hạn chế và Clinical Decision Support Prototype
 
-Prototype chỉ minh họa luồng risk score/risk trend → explanation → alert. Prototype không chẩn đoán, không đề xuất điều trị tự động và không được mô tả là đã triển khai hoặc xác thực trong bệnh viện.
+Audit cho thấy Set A có đủ 4000 RecordID và 3989 RecordID có ít nhất 24 giờ dữ liệu, nhưng bản ghi `MechVent` không thể hiện quan sát giá trị 0 hoặc chuyển trạng thái `0 -> 1`. Vì vậy không thể xác định đáng tin cậy nhóm không biến cố hay thời điểm khởi phát thở máy mới chỉ từ các bản ghi được audit. Kết luận này giới hạn ở khả năng xây dựng nhãn từ Set A theo thiết kế hiện tại; không chứng minh rằng mọi phân tích thời gian trên Challenge 2012 đều bất khả thi.
+
+Hạn chế chính là MIMIC-IV, dataset nghiên cứu chính, đang chờ quyền truy cập; định nghĩa outcome tổng hợp, cohort và kết quả mô hình chưa được xác minh trên dữ liệu này. Challenge 2012 chỉ được dùng cho dataset audit tạm thời, không thay thế MIMIC-IV. Do chưa có mô hình, không thể kết luận về RQ1–RQ4, XAI, hiệu quả cảnh báo hoặc tính hữu ích lâm sàng.
+
+Prototype hiện chưa được triển khai hoặc đánh giá. Nếu được xây dựng ở giai đoạn sau, prototype chỉ minh họa luồng risk score/risk trend → explanation → alert; không chẩn đoán, không đề xuất điều trị tự động và không được mô tả là đã xác thực trong bệnh viện.
+
+## 3.6. Kết luận và hướng phát triển
+
+Trong phạm vi thực hiện trước hạn nộp, nghiên cứu đã hoàn tất kiểm tra môi trường, tải dữ liệu PhysioNet/CinC Challenge 2012 Set A và thực hiện audit có thể tái lập trên 4000 RecordID. Audit ghi nhận 3989 RecordID có ít nhất 24 giờ dữ liệu, 2529 RecordID có quan sát `MechVent=1`, nhưng không ghi nhận giá trị 0 hoặc chuyển trạng thái `0 -> 1`. Vì vậy GATE 1 không đạt và nhánh dự báo khởi phát thở máy được dừng trước giai đoạn tạo nhãn và huấn luyện.
+
+Kết quả trên không trả lời RQ1–RQ4 và không được xem là đánh giá hiệu năng của mô hình. Hướng phát triển là hoàn tất Credentialing MIMIC-IV, thực hiện audit dataset chính, xác định outcome có timestamp đáng tin cậy, sau đó mới xây dựng nhãn, huấn luyện baseline và đánh giá theo quy trình đã đề xuất. Mọi kết luận về hiệu quả dự báo, giải thích hoặc cảnh báo cần chờ các thực nghiệm này.
 
 ---
 
