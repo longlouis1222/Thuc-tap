@@ -429,6 +429,16 @@ Không xóa lịch sử cập nhật cũ. Nếu thay đổi phương pháp, ghi 
 - **Giới hạn:** Cần mở trong Word để kiểm tra phân trang và cập nhật mục lục/số trang nếu tài liệu có trường tương ứng.
 - **Bước tiếp theo:** Kiểm tra trực quan bản Word, đối chiếu mẫu chính thức và xác nhận với giảng viên hướng dẫn.
 
+### Log 007 – Rà soát bố cục Word và yêu cầu mục lục
+
+- **Ngày:** 29/12/2026
+- **Trạng thái trước:** `BLOCKED_BY_GATE_1`
+- **Trạng thái sau:** `BLOCKED_BY_GATE_1`
+- **Tác vụ đã thực hiện:** Mở bản Word cập nhật để kiểm tra trực quan; người dùng đồng ý chèn mục lục tự động.
+- **Quan sát:** Word hiển thị 113 trang; hai trang bìa đứng trước Chương 1 ở trang 3. Chưa có mục lục.
+- **Kết quả:** Chưa chèn mục lục và chưa lưu thay đổi. Thao tác nhập bị hủy do cửa sổ khác giành focus và UI Automation không đặt được focus; đã dừng để tránh sửa nhầm tài liệu hoặc vượt qua trạng thái người dùng.
+- **Bước tiếp theo:** Chỉ thử lại khi cửa sổ Word sẵn sàng; sau khi chèn, cập nhật trường mục lục, rà soát phân trang và lưu bản Word.
+
 ### Log 006 – Kiểm chứng môi trường clone trên Python mới
 
 - **Ngày:** 29/12/2026
