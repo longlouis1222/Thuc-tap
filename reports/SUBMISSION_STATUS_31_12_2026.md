@@ -4,6 +4,12 @@
 
 Nộp báo cáo theo nội dung đã hoàn thiện và ghi minh bạch phần thực nghiệm MIMIC-IV đang chờ quyền truy cập. Không thay đổi tên đề tài, RQ1–RQ4 hoặc Outcome để chạy mô hình nhanh.
 
+## Tái lập sau khi clone
+
+- Thực hiện theo `README.md`.
+- Script `src/data/download_challenge2012.py` tải và kiểm tra SHA-256 của Set A.
+- Script `src/data/dataset_audit.py` tạo lại toàn bộ báo cáo audit.
+
 ## Đã hoàn thành
 
 - Tải Set A và Outcomes-a từ nguồn chính thức của PhysioNet.

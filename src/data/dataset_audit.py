@@ -8,7 +8,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data" / "raw" / "challenge-2012"
-SET_A = RAW / "set-a" / "set-a"
+SET_A = RAW / "set-a"
 REPORT = ROOT / "reports" / "dataset_audit"
 
 VITALS = ["HR", "RespRate", "SysABP", "DiasABP", "MAP", "SaO2", "Temp"]
@@ -29,8 +29,17 @@ def file_hash(path: Path) -> str:
 
 def main() -> None:
     REPORT.mkdir(parents=True, exist_ok=True)
-    outcomes = pd.read_csv(RAW / "Outcomes-a.txt")
-    files = sorted(SET_A.glob("*.txt"))
+    outcomes_path = RAW / "Outcomes-a.txt"
+    if not outcomes_path.exists():
+        raise FileNotFoundError(
+            f"Missing {outcomes_path}. Run: python src/data/download_challenge2012.py"
+        )
+    outcomes = pd.read_csv(outcomes_path)
+    files = sorted(path for path in SET_A.rglob("*.txt") if path.name != "Outcomes-a.txt")
+    if not files:
+        raise FileNotFoundError(
+            f"Missing Set A data under {SET_A}. Run: python src/data/download_challenge2012.py"
+        )
 
     overview_rows = []
     missing_rows = []

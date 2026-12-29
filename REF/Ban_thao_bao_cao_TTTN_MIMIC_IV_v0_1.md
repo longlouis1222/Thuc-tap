@@ -68,7 +68,15 @@ Machine Learning cho phép xây dựng mô hình dự báo từ dữ liệu quan
 
 ## 1.5. Temporal Machine Learning và biểu diễn dữ liệu theo thời gian
 
-[Phát triển tiếp: công thức tạo temporal features, xử lý chuỗi không đồng đều, masking/padding, cửa sổ quan sát và nguyên tắc so sánh công bằng giữa các representation.]
+Với mỗi bệnh nhân \(i\) tại mốc dự báo \(t\), observation window \([t-W,t]\) chứa các quan sát dấu hiệu sinh tồn có timestamp không vượt quá \(t\). Current-value representation dùng quan sát hợp lệ gần nhất trước hoặc tại \(t\). Temporal-feature representation tính trung bình, độ lệch chuẩn, min, max, thay đổi \(\Delta x=x_t-x_{t-k}\), độ dốc hồi quy tuyến tính và tỷ lệ missingness trong cửa sổ. Chỉ các quan sát nằm trong cửa sổ được phép tham gia tính đặc trưng.
+
+Sequence representation biểu diễn chuỗi theo các interval cố định:
+\[
+X_i^{seq}=\{x_{i,t-W+1},x_{i,t-W+2},...,x_{i,t}\}
+\]
+Khoảng trống dữ liệu không được nội suy bằng quan sát tương lai. Với mô hình chuỗi, missing values có thể được giữ dưới dạng masking hoặc padding kèm missing indicator, tùy quy tắc tiền xử lý đã được xác định trước.
+
+Prediction horizon \((t,t+H]\) chỉ được dùng để xác định nhãn sau khi Index Time đã được cố định. Các representation phải dùng cùng cohort, Index Time, Outcome, horizon và split để bảo đảm so sánh công bằng.
 
 ## 1.6. Explainable AI trong dự báo nguy cơ
 
@@ -86,7 +94,14 @@ Ngoài AUROC và AUPRC, nghiên cứu dự kiến xem xét sensitivity, precisio
 
 Các tài liệu trong đề cương gồm: EWS [1], [2]; Machine Learning-based EWS [3]; giá trị xu hướng dấu hiệu sinh tồn [4]; tổng quan mô hình dự báo clinical deterioration [5]; SHAP [6]; alert fatigue [7]; so sánh ML và hồi quy truyền thống [8]; mô hình sử dụng một số dấu hiệu sinh tồn giới hạn [9]; dự báo dựa trên time-series vital signs [10]; deep learning trên chuỗi dấu hiệu sinh tồn [11]; và interpretable machine learning cho dự báo deterioration [12].
 
-[Hoàn thiện bảng so sánh theo dữ liệu, cohort, outcome, observation window, prediction horizon, biến đầu vào, representation, mô hình, metric, XAI và hạn chế.]
+| Nhóm nghiên cứu | Kiểu dữ liệu/Outcome | Điểm liên quan | Hạn chế |
+|---|---|---|---|
+| NEWS2 và EWS truyền thống [1], [2] | Vital signs; tình trạng xấu đi hoặc sự kiện lâm sàng | Ngưỡng rõ ràng, dễ triển khai | Có thể chưa mô tả đầy đủ xu hướng và quan hệ phi tuyến |
+| ML-based early warning [3], [5] | ICU hoặc ward; nhiều định nghĩa deterioration | Khai thác đồng thời nhiều biến | Outcome, cohort và horizon khác nhau giữa nghiên cứu |
+| Time-series vital signs [4], [10] | Chuỗi dấu hiệu sinh tồn | Xu hướng có thể bổ sung thông tin | Cần kiểm soát missingness và căn chỉnh thời gian |
+| Deep learning chuỗi [11] | Sequence; outcome tùy nghiên cứu | Học phụ thuộc theo thời gian | Kén dữ liệu, khó giải thích, cần calibration |
+| Interpretable ML [6], [12] | Dữ liệu bảng hoặc chuỗi | Feature/temporal contribution | SHAP giải thích mô hình, không chứng minh nhân quả |
+| Alert burden [7] | Ngưỡng cảnh báo | Kết hợp sensitivity, PPV, false alarms và lead time | Cách đếm episode cần định nghĩa trước |
 
 ## 1.9. Khoảng trống nghiên cứu và câu hỏi nghiên cứu
 

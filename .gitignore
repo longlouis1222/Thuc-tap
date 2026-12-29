@@ -17,6 +17,7 @@ credentials*.json
 
 # Datasets and extracted data
 /data/
+/.venv/
 *.zip
 *.tar
 *.tar.gz

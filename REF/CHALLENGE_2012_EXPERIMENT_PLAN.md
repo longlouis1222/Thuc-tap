@@ -164,6 +164,7 @@ Quy tắc:
 - `environment.txt` hoặc `requirements.txt`.
 - Log kiểm tra môi trường.
 - Cấu trúc thư mục dự án.
+- `README.md` và script tải/audit để clone lại có thể tái lập.
 
 **Điều kiện hoàn thành:** Có thể chạy script Python và đọc/ghi dữ liệu trong thư mục dự án.
 
@@ -393,6 +394,17 @@ Không xóa lịch sử cập nhật cũ. Nếu thay đổi phương pháp, ghi 
 - **File đầu ra:** `reports/dataset_audit/dataset_audit.md`, `reports/dataset_audit/dataset_overview.csv`, `reports/dataset_audit/missingness.csv`, `reports/dataset_audit/missingness_summary.csv`, `reports/dataset_audit/mechvent_audit.csv`, `reports/SUBMISSION_STATUS_31_12_2026.md`
 - **Quyết định:** Không huấn luyện mô hình thay Outcome. Giữ MIMIC-IV làm dataset chính và tiếp tục sau Credentialing.
 - **Bước tiếp theo:** Kiểm tra lại báo cáo trước nộp, bám sát hạn 31/12/2026.
+
+### Log 003 – Bổ sung luồng clone và tái lập dữ liệu
+
+- **Ngày:** 29/12/2026
+- **Trạng thái trước:** `BLOCKED_BY_GATE_1`
+- **Trạng thái sau:** `BLOCKED_BY_GATE_1`
+- **Tác vụ đã thực hiện:** Thêm README, script tải Set A, kiểm tra SHA-256, script setup Windows và kiểm tra syntax Python.
+- **Script/lệnh đã chạy:** `python src\data\download_challenge2012.py`; `python src\data\dataset_audit.py`; `python -m compileall -q src`
+- **File đầu ra:** `README.md`, `setup.ps1`, `src/data/download_challenge2012.py`, báo cáo Dataset Audit cập nhật.
+- **Kết quả thực tế:** Download được 4000 file Set A; SHA-256 khớp; 3989 RecordID có ít nhất 24 giờ; 0 chuyển trạng thái MechVent 0 -> 1.
+- **Quyết định:** Clone mới có thể tự tải dữ liệu và chạy audit; không thay đổi GATE 1 hoặc Outcome.
 
 ### Log 000 – Khởi tạo kế hoạch
 
