@@ -38,8 +38,10 @@ Nộp báo cáo theo nội dung đã hoàn thiện và ghi minh bạch phần th
 
 ## Nội dung cần nộp
 
-1. Bản thảo báo cáo hiện có.
+1. [Bản Word cập nhật theo bố cục báo cáo hiện có](Bao_cao_TTTN_MIMIC_IV_cap_nhat_31_12_2026.docx).
 2. Phần cơ sở lý thuyết và phương pháp.
 3. Phần dataset audit Challenge 2012 và GATE 1.
 4. Phần hạn chế do MIMIC-IV đang chờ Credentialing.
 5. Mã audit, bảng thống kê và nhật ký chạy.
+
+Trước khi nộp, mở bản Word trong Microsoft Word, cập nhật mục lục/số trang nếu có, kiểm tra hình thức theo mẫu chính thức của Khoa và lưu lại.

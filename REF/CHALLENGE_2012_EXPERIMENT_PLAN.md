@@ -419,6 +419,16 @@ Không xóa lịch sử cập nhật cũ. Nếu thay đổi phương pháp, ghi 
 - **Giới hạn:** MIMIC-IV vẫn đang chờ quyền truy cập; RQ1–RQ4 chưa được trả lời bằng thực nghiệm.
 - **Bước tiếp theo:** Soát định dạng theo mẫu nộp chính thức và xác nhận với giảng viên hướng dẫn việc nộp báo cáo khi dataset chính đang chờ Credentialing.
 
+### Log 005 – Tạo bản Word cập nhật
+
+- **Ngày:** 29/12/2026
+- **Trạng thái trước:** `BLOCKED_BY_GATE_1`
+- **Trạng thái sau:** `BLOCKED_BY_GATE_1`
+- **Tác vụ đã thực hiện:** Tạo bản Word riêng từ báo cáo đã định dạng sẵn ngày 20/12; bổ sung kết quả audit Challenge 2012, trạng thái GATE 1, môi trường audit và kết luận cập nhật. Giữ nguyên tài liệu nguồn.
+- **File đầu ra:** `reports/Bao_cao_TTTN_MIMIC_IV_cap_nhat_31_12_2026.docx`
+- **Giới hạn:** Cần mở trong Word để kiểm tra phân trang và cập nhật mục lục/số trang nếu tài liệu có trường tương ứng.
+- **Bước tiếp theo:** Kiểm tra trực quan bản Word, đối chiếu mẫu chính thức và xác nhận với giảng viên hướng dẫn.
+
 ### Log 000 – Khởi tạo kế hoạch
 
 - **Ngày:** 28/12/2026
