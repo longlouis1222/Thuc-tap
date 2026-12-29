@@ -6,7 +6,7 @@
 > **Trạng thái tổng thể:** `BLOCKED_BY_GATE_1`  
 > **Dataset giai đoạn 1:** PhysioNet/Computing in Cardiology Challenge 2012  
 > **Dataset dự kiến giai đoạn 2:** MIMIC-IV (đang chờ phê duyệt quyền truy cập)
-> **Cập nhật:** 29/12/2026 – Giai đoạn 0 hoàn tất. Giai đoạn 1 hoàn tất Dataset Audit; GATE 1 không đạt do không quan sát được chuyển trạng thái `MechVent` và không đủ bằng chứng timestamp hóa biến cố.
+> **Cập nhật:** 29/12/2026 – Giai đoạn 0 hoàn tất. Giai đoạn 1 hoàn tất Dataset Audit; GATE 1 không đạt do không quan sát được chuyển trạng thái `MechVent` và không đủ bằng chứng timestamp hóa biến cố. Đã kiểm chứng khả năng cài đặt và chạy audit trên Windows/Python 3.14 trong môi trường sạch.
 
 ---
 
@@ -428,6 +428,18 @@ Không xóa lịch sử cập nhật cũ. Nếu thay đổi phương pháp, ghi 
 - **File đầu ra:** `reports/Bao_cao_TTTN_MIMIC_IV_cap_nhat_31_12_2026.docx`
 - **Giới hạn:** Cần mở trong Word để kiểm tra phân trang và cập nhật mục lục/số trang nếu tài liệu có trường tương ứng.
 - **Bước tiếp theo:** Kiểm tra trực quan bản Word, đối chiếu mẫu chính thức và xác nhận với giảng viên hướng dẫn.
+
+### Log 006 – Kiểm chứng môi trường clone trên Python mới
+
+- **Ngày:** 29/12/2026
+- **Trạng thái trước:** `BLOCKED_BY_GATE_1`
+- **Trạng thái sau:** `BLOCKED_BY_GATE_1`
+- **Tác vụ đã thực hiện:** Giảm `requirements.txt` xuống pandas (thư viện ngoài duy nhất được pipeline audit sử dụng), nới phiên bản để pip chọn bản tương thích với Python; ghi rõ phạm vi kiểm chứng trong README và checklist nộp.
+- **Lệnh:** Tạo virtual environment Python 3.14 sạch, cài từ `requirements.txt`, sao chép mã audit và dữ liệu vào thư mục tạm, rồi chạy `python src\\data\\dataset_audit.py`.
+- **Kết quả:** Python 3.14.5 cài pandas 3.1.2 thành công; audit đọc 4000 RecordID, có 0 lỗi phân tích, 3989 RecordID có ít nhất 24 giờ dữ liệu và 0 chuyển trạng thái `MechVent` `0 -> 1`.
+- **Đầu ra:** Báo cáo audit được tạo thành công trong thư mục kiểm thử tạm; thư mục này đã được dọn sau khi kiểm tra.
+- **Giới hạn:** Đã kiểm tra chạy thực tế trên Windows với Python 3.12.10/pandas 3.0.6 và Python 3.14.5/pandas 3.1.2. Dependency resolver dry-run cho Python 3.10/Windows chọn pandas 2.3.3 nhưng chưa chạy audit thực tế; Linux/macOS cũng chưa được kiểm thử.
+- **Quyết định tiếp theo:** Không tiếp tục huấn luyện trên Challenge 2012 vì GATE 1 không đạt; ưu tiên kiểm tra Word theo mẫu Khoa và hỏi giảng viên về tình trạng quyền MIMIC-IV.
 
 ### Log 000 – Khởi tạo kế hoạch
 

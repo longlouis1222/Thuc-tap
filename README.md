@@ -6,6 +6,13 @@ Du an nay tai lieu va kiem tra du lieu PhysioNet/CinC Challenge 2012. Du lieu ra
 
 - Python 3.10 tro len
 - Ket noi Internet
+- `requirements.txt` chi cai pandas, la thu vien ben ngoai duy nhat can cho Dataset Audit.
+  Pip se chon phien ban pandas phu hop voi phien ban Python tren may.
+- Da kiem tra audit 4000 RecordID tren Windows voi Python 3.12.10/pandas 3.0.6 va
+  Python 3.14.5/pandas 3.1.2. Cac lenh Linux/macOS duoc huong dan nhung chua duoc
+  kiem tra tren cac he dieu hanh do.
+- Pip dependency resolver dry-run cho Python 3.10 tren Windows chon pandas 2.3.3 phu hop;
+  chua chay audit thuc te bang Python 3.10.
 
 ## Chay tren Windows hoac Linux/macOS
 
