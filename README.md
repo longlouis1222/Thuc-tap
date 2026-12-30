@@ -13,6 +13,7 @@ Du an nay tai lieu va kiem tra du lieu PhysioNet/CinC Challenge 2012. Du lieu ra
   kiem tra tren cac he dieu hanh do.
 - Pip dependency resolver dry-run cho Python 3.10 tren Windows chon pandas 2.3.3 phu hop;
   chua chay audit thuc te bang Python 3.10.
+- Quy trinh day du `git clone` -> `setup.ps1` da chay thanh cong tren Windows/Python 3.12.
 
 ## Chay tren Windows hoac Linux/macOS
 

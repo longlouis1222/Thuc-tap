@@ -451,6 +451,17 @@ Không xóa lịch sử cập nhật cũ. Nếu thay đổi phương pháp, ghi 
 - **Giới hạn:** Đã kiểm tra chạy thực tế trên Windows với Python 3.12.10/pandas 3.0.6 và Python 3.14.5/pandas 3.1.2. Dependency resolver dry-run cho Python 3.10/Windows chọn pandas 2.3.3 nhưng chưa chạy audit thực tế; Linux/macOS cũng chưa được kiểm thử.
 - **Quyết định tiếp theo:** Không tiếp tục huấn luyện trên Challenge 2012 vì GATE 1 không đạt; ưu tiên kiểm tra Word theo mẫu Khoa và hỏi giảng viên về tình trạng quyền MIMIC-IV.
 
+### Log 008 – Kiểm chứng clone GitHub sạch end-to-end
+
+- **Ngày:** 30/12/2026
+- **Trạng thái trước:** `BLOCKED_BY_GATE_1`
+- **Trạng thái sau:** `BLOCKED_BY_GATE_1`
+- **Tác vụ đã thực hiện:** Shallow-clone repository trên GitHub vào thư mục tạm, tạo môi trường ảo mới, cài requirements, tải dữ liệu và chạy `setup.ps1`.
+- **Kết quả:** Setup thành công trên Windows/Python 3.12; tải và xác minh checksum Set A, có 4000 file; audit 4000 RecordID, 0 lỗi phân tích, 3989 RecordID có ít nhất 24 giờ dữ liệu, 0 chuyển trạng thái `MechVent` `0 -> 1`.
+- **Giới hạn kiểm tra:** Phần kiểm tra phụ sau audit cố đọc `dataset_errors.csv` rỗng như CSV có header nên Python báo `EmptyDataError`; chính lệnh audit đã báo 0 lỗi và sinh báo cáo. Không phải lỗi trong `setup.ps1` hay Dataset Audit.
+- **Dọn dẹp:** Thư mục clone/môi trường tạm được xóa sau lần chạy.
+- **Bước tiếp theo:** Giữ nguyên thay đổi Word chưa commit do người dùng đang tạo mục lục; sau khi người dùng báo hoàn thành, kiểm tra nội dung/mục lục/phân trang rồi mới lưu mốc cuối.
+
 ### Log 000 – Khởi tạo kế hoạch
 
 - **Ngày:** 28/12/2026
