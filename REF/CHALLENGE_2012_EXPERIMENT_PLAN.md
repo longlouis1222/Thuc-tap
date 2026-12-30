@@ -213,6 +213,7 @@ Nếu không đạt GATE 1:
 - Không tạo nhãn composite giả.
 - Báo cáo rõ những điều kiện không đạt và bằng chứng thống kê.
 - Chỉ tiếp tục các thử nghiệm kỹ thuật tiền xử lý/biểu diễn dữ liệu nếu chúng vẫn có giá trị, đồng thời ghi rõ không phải đánh giá dự báo biến cố.
+- Có thể chạy một MVP riêng bằng dữ liệu synthetic để kiểm tra luồng phần mềm; target và đầu ra phải được ghi rõ là mô phỏng, không dùng làm metric hoặc bằng chứng lâm sàng, và không thay đổi trạng thái GATE 1.
 
 ## Giai đoạn 2 – Xây dựng nhãn và tiền xử lý
 
@@ -428,6 +429,18 @@ Không xóa lịch sử cập nhật cũ. Nếu thay đổi phương pháp, ghi 
 - **File đầu ra:** `reports/Bao_cao_TTTN_MIMIC_IV_cap_nhat_31_12_2026.docx`
 - **Giới hạn:** Cần mở trong Word để kiểm tra phân trang và cập nhật mục lục/số trang nếu tài liệu có trường tương ứng.
 - **Bước tiếp theo:** Kiểm tra trực quan bản Word, đối chiếu mẫu chính thức và xác nhận với giảng viên hướng dẫn.
+
+### Log 011 – Tạo MVP kỹ thuật bằng dữ liệu synthetic
+
+- **Ngày:** 30/12/2026
+- **Trạng thái trước:** `BLOCKED_BY_GATE_1`
+- **Trạng thái sau:** `BLOCKED_BY_GATE_1`
+- **Tác vụ đã thực hiện:** Thêm generator synthetic tái lập, trích xuất đặc trưng theo bệnh nhân, baseline Logistic Regression và CLI smoke test riêng.
+- **Phạm vi dữ liệu:** Chuỗi 24 giờ giả lập trong bộ nhớ; `demo_target` là nhãn synthetic, không phải MechVent, tử vong hoặc outcome lâm sàng.
+- **Quy tắc báo cáo:** Chỉ xác nhận pipeline fit/predict; không tính hoặc công bố metric như hiệu năng nghiên cứu.
+- **Kiểm chứng:** Virtual environment sạch trên Windows/Python 3.12.10 cài `requirements.txt` (pandas 3.1.2/scikit-learn 1.10.0), 2 unit test đạt và CLI chạy. 2 unit test và CLI cũng đạt trên Python 3.14.5/scikit-learn 1.9.0. Baseline fit trên 300 bệnh nhân synthetic và sinh 100 dự đoán synthetic, không tính metric. Resolver dry-run cho Python 3.10 chọn pandas 2.3.3/scikit-learn 1.7.2.
+- **Giới hạn:** Chưa chạy trực tiếp trên Python 3.10 hoặc Linux/macOS. Synthetic demo không xác nhận giả thuyết nghiên cứu hoặc hiệu năng lâm sàng.
+- **Bước tiếp theo:** Giữ MVP tách biệt khỏi Dataset Audit Challenge 2012; chỉ đưa vào báo cáo như kiểm thử phần mềm minh họa, không như thực nghiệm mô hình trên bệnh nhân.
 
 ### Log 010 – Hoàn tất mục lục và rà soát trang cuối
 

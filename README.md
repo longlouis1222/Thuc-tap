@@ -6,14 +6,17 @@ Du an nay tai lieu va kiem tra du lieu PhysioNet/CinC Challenge 2012. Du lieu ra
 
 - Python 3.10 tro len
 - Ket noi Internet
-- `requirements.txt` chi cai pandas, la thu vien ben ngoai duy nhat can cho Dataset Audit.
-  Pip se chon phien ban pandas phu hop voi phien ban Python tren may.
+- `requirements.txt` cai pandas cho Dataset Audit va scikit-learn cho Synthetic MVP.
 - Da kiem tra audit 4000 RecordID tren Windows voi Python 3.12.10/pandas 3.0.6 va
-  Python 3.14.5/pandas 3.1.2. Cac lenh Linux/macOS duoc huong dan nhung chua duoc
-  kiem tra tren cac he dieu hanh do.
-- Pip dependency resolver dry-run cho Python 3.10 tren Windows chon pandas 2.3.3 phu hop;
-  chua chay audit thuc te bang Python 3.10.
-- Quy trinh day du `git clone` -> `setup.ps1` da chay thanh cong tren Windows/Python 3.12.
+  Python 3.14.5/pandas 3.1.2.
+- Synthetic MVP tests va CLI da chay trong virtual environment sach tren Windows/Python
+  3.12.10 voi pandas 3.1.2/scikit-learn 1.10.0; cung da chay tren Python 3.14.5 voi
+  scikit-learn 1.9.0.
+- Dependency resolver dry-run voi `requirements.txt` hien tai cho Python 3.10/Windows chon
+  pandas 2.3.3 va scikit-learn 1.7.2; chua chay truc tiep tren Python 3.10.
+- Linux/macOS chua duoc kiem thu. Full clone -> `setup.ps1` da chay truoc khi them
+  scikit-learn; sau thay doi, requirements duoc cai trong virtual environment sach va MVP
+  chay thanh cong tren Python 3.12.
 
 ## Chay tren Windows hoac Linux/macOS
 
@@ -55,9 +58,25 @@ python src/data/dataset_audit.py
 - `reports/dataset_audit/mechvent_audit.csv`
 - `reports/dataset_audit/dataset_errors.csv`
 
+## Synthetic MVP demo (khong phai ket qua nghien cuu)
+
+Chay demo kiem thu pipeline mo hinh bang chuoi dau hieu sinh ton duoc sinh trong bo nho:
+
+```powershell
+python src\demo\synthetic_mvp.py
+```
+
+- Du lieu co the tai tao bang seed; target `demo_target` la nhan synthetic, khong phai MechVent, tu vong hay bien co benh nhan.
+- Demo tao dac trung theo tung benh nhan, tach train/test theo benh nhan va fit Logistic Regression.
+- Lenh chi xac nhan mo hinh fit va predict duoc; khong tinh metric hieu nang lam sang, khong ghi du lieu mo phong vao Set A.
+- Khong trich dan ket qua demo nay nhu bang chung ve hieu nang du bao hoac hieu qua lam sang.
+- Cai dat them dependency `scikit-learn` tu `requirements.txt`.
+- Chay unit test: `python -m unittest discover -s tests`.
+
 ## Quy tac khoa hoc
 
 - Khong thay Outcome.
 - Khong suy dinh missing value thanh 0.
 - Khong chay nhan khong hop le.
 - Challenge 2012 chi la dataset audit kiem tra tinh kha thi, khong thay the MIMIC-IV.
+- Synthetic MVP chi kiem thu ky thuat va khong lam thay doi ket qua GATE 1.

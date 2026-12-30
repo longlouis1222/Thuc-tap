@@ -2,7 +2,7 @@
 
 ## Khuyến nghị
 
-Nộp báo cáo theo nội dung đã hoàn thiện và ghi minh bạch phần thực nghiệm MIMIC-IV đang chờ quyền truy cập. Không thay đổi tên đề tài, RQ1–RQ4 hoặc Outcome để chạy mô hình nhanh.
+Nộp báo cáo theo nội dung đã hoàn thiện và ghi minh bạch rằng MIMIC-IV không truy cập được trong phạm vi nộp hiện tại. Không thay đổi tên đề tài, RQ1–RQ4 hoặc Outcome để chạy mô hình nhanh.
 
 ## Tái lập sau khi clone
 
@@ -45,9 +45,16 @@ Nộp báo cáo theo nội dung đã hoàn thiện và ghi minh bạch phần th
 1. [Bản Word cập nhật theo bố cục báo cáo hiện có](Bao_cao_TTTN_MIMIC_IV_cap_nhat_31_12_2026.docx).
 2. Phần cơ sở lý thuyết và phương pháp.
 3. Phần dataset audit Challenge 2012 và GATE 1.
-4. Phần hạn chế do MIMIC-IV đang chờ Credentialing.
+4. Phần hạn chế do không truy cập được MIMIC-IV trong phạm vi nộp hiện tại.
 5. Mã audit, bảng thống kê và nhật ký chạy.
 
 Trước khi nộp, mở bản Word trong Microsoft Word, cập nhật mục lục/số trang nếu có, kiểm tra hình thức theo mẫu chính thức của Khoa và lưu lại.
 
 **Rà soát mục lục ngày 30/12:** Theo xác nhận của người dùng, mục lục đã được cập nhật, trang cuối đã được kiểm tra và DOCX đã lưu. Bản lưu có tiêu đề “MỤC LỤC”, trường TOC tự động và metadata 118 trang. Chưa đối chiếu độc lập với mẫu định dạng chính thức của Khoa.
+
+## MVP kỹ thuật synthetic
+
+- `src/demo/synthetic_mvp.py` là demo kỹ thuật dùng chuỗi dấu hiệu sinh tồn synthetic có thể tái lập.
+- Target `demo_target` không phải outcome lâm sàng; chương trình chỉ xác nhận baseline fit/predict, không tính metric hiệu năng nghiên cứu.
+- Demo không thay thế dữ liệu Challenge 2012 hoặc MIMIC-IV và không làm thay đổi kết luận GATE 1.
+- 2 unit test và CLI đã chạy thành công trong virtual environment sạch Windows/Python 3.12.10 và trên Python 3.14.5; resolver dry-run cho Python 3.10 chọn dependency tương thích. Linux/macOS chưa kiểm thử.
