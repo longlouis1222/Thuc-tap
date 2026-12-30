@@ -429,6 +429,28 @@ Không xóa lịch sử cập nhật cũ. Nếu thay đổi phương pháp, ghi 
 - **Giới hạn:** Cần mở trong Word để kiểm tra phân trang và cập nhật mục lục/số trang nếu tài liệu có trường tương ứng.
 - **Bước tiếp theo:** Kiểm tra trực quan bản Word, đối chiếu mẫu chính thức và xác nhận với giảng viên hướng dẫn.
 
+### Log 010 – Hoàn tất mục lục và rà soát trang cuối
+
+- **Ngày:** 30/12/2026
+- **Trạng thái trước:** `BLOCKED_BY_GATE_1`
+- **Trạng thái sau:** `BLOCKED_BY_GATE_1`
+- **Tác vụ đã thực hiện:** Theo xác nhận của người dùng, cập nhật mục lục, kiểm tra trang cuối và lưu bản Word. Kiểm tra read-only bản DOCX đã lưu.
+- **Kết quả thực tế:** Tiêu đề mục lục là “MỤC LỤC”; trường TOC tự động (`TOC \o "1-3" \h \z \u`) và các trường PAGEREF vẫn còn; metadata Word ghi 118 trang. Người dùng xác nhận đã kiểm tra trang cuối.
+- **Lỗi/giới hạn:** Chưa có mẫu định dạng chính thức của Khoa trong workspace để đối chiếu độc lập. Không chỉnh sửa nội dung DOCX trong lần kiểm tra này.
+- **Quyết định:** Giữ nguyên nội dung Word đã lưu; giữ trạng thái khoa học `BLOCKED_BY_GATE_1`, không huấn luyện hoặc báo cáo metric trên Challenge 2012.
+- **Bước tiếp theo:** Kiểm tra diff, tạo và đẩy mốc Git; tiếp tục theo dõi quyền truy cập MIMIC-IV và chỉ chạy thực nghiệm sau khi có dữ liệu/quyền phù hợp.
+
+### Log 009 – Rà soát mục lục sau khi người dùng hoàn tất
+
+- **Ngày:** 30/12/2026
+- **Trạng thái trước:** `BLOCKED_BY_GATE_1`
+- **Trạng thái sau:** `BLOCKED_BY_GATE_1`
+- **Tác vụ đã thực hiện:** Kiểm tra mục lục trong bản DOCX cập nhật mà không sửa nội dung hoặc lưu đè thay đổi của người dùng.
+- **Kết quả thực tế:** DOCX có trường mục lục tự động (`TOC \o "1-3" \h \z \u`) cùng các mục và số trang đã lưu; mục cuối hiển thị trang 117, metadata Word ghi 118 trang. Nội dung kết luận và kiến nghị vẫn có ở cuối tài liệu; XML không có ngắt trang tường minh ở phần kết thúc.
+- **Lỗi/giới hạn:** Nút cập nhật mục lục trong Word đang bị vô hiệu hóa; thao tác điều hướng bàn phím bị từ chối do không xác minh được foreground. Không xác nhận được hình thức trực quan, số trang sau khi làm mới, hoặc trang 118 có bị trắng hay không. Tiêu đề mục lục đang hiển thị bằng tiếng Anh; chưa đối chiếu được yêu cầu định dạng chính thức của Khoa.
+- **Quyết định:** Giữ nguyên DOCX do người dùng chỉnh sửa; không tự đổi tiêu đề, làm mới trường, hoặc commit khi chưa xác nhận xong hình thức cuối.
+- **Bước tiếp theo:** Khi Word sẵn sàng, kiểm tra trang cuối và mẫu của Khoa; nếu Word cho phép thì cập nhật mục lục, kiểm tra lại số trang, lưu bản cuối rồi mới tạo commit nộp.
+
 ### Log 007 – Rà soát bố cục Word và yêu cầu mục lục
 
 - **Ngày:** 29/12/2026

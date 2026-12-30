@@ -49,3 +49,5 @@ Nộp báo cáo theo nội dung đã hoàn thiện và ghi minh bạch phần th
 5. Mã audit, bảng thống kê và nhật ký chạy.
 
 Trước khi nộp, mở bản Word trong Microsoft Word, cập nhật mục lục/số trang nếu có, kiểm tra hình thức theo mẫu chính thức của Khoa và lưu lại.
+
+**Rà soát mục lục ngày 30/12:** Theo xác nhận của người dùng, mục lục đã được cập nhật, trang cuối đã được kiểm tra và DOCX đã lưu. Bản lưu có tiêu đề “MỤC LỤC”, trường TOC tự động và metadata 118 trang. Chưa đối chiếu độc lập với mẫu định dạng chính thức của Khoa.
