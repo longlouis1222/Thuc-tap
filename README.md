@@ -68,7 +68,8 @@ python src\demo\synthetic_mvp.py
 
 - Du lieu co the tai tao bang seed; target `demo_target` la nhan synthetic, khong phai MechVent, tu vong hay bien co benh nhan.
 - Demo tao dac trung theo tung benh nhan, tach train/test theo benh nhan va fit Logistic Regression.
-- Lenh chi xac nhan mo hinh fit va predict duoc; khong tinh metric hieu nang lam sang, khong ghi du lieu mo phong vao Set A.
+- Lenh tinh metric tren synthetic holdout va ghi vao `reports/synthetic_mvp/synthetic_demo_metrics.json`.
+- Cac metric nay phu thuoc hoan toan vao quy tac sinh nhan synthetic; chi minh hoa pipeline, khong do hieu nang tren du lieu benh nhan.
 - Khong trich dan ket qua demo nay nhu bang chung ve hieu nang du bao hoac hieu qua lam sang.
 - Cai dat them dependency `scikit-learn` tu `requirements.txt`.
 - Chay unit test: `python -m unittest discover -s tests`.

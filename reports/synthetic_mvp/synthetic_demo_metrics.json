@@ -1,0 +1,28 @@
+{
+  "scope": "synthetic_only",
+  "data": {
+    "n_synthetic_subjects": 400,
+    "hours_per_subject": 24,
+    "seed": 42
+  },
+  "target": {
+    "name": "demo_target",
+    "definition": "stochastic label generated from a latent synthetic variable; not a clinical outcome"
+  },
+  "model": "StandardScaler + LogisticRegression",
+  "split": {
+    "method": "stratified subject-level split",
+    "train_subjects": 300,
+    "test_subjects": 100
+  },
+  "metric_scope": "synthetic holdout only; not clinical model performance",
+  "metrics": {
+    "accuracy": 0.73,
+    "roc_auc": 0.7984775641025641,
+    "average_precision": 0.8116681359842354,
+    "precision": 0.7272727272727273,
+    "recall": 0.7692307692307693,
+    "f1": 0.7476635514018691
+  },
+  "interpretation": "Software demonstration only. These metrics do not estimate clinical predictive performance and must not be presented as patient-data results."
+}

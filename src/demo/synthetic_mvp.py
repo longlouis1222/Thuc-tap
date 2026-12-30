@@ -3,17 +3,28 @@
 from __future__ import annotations
 
 import argparse
+import json
 import math
 import random
 from collections.abc import Sequence
+from pathlib import Path
 
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import (
+    accuracy_score,
+    average_precision_score,
+    f1_score,
+    precision_score,
+    recall_score,
+    roc_auc_score,
+)
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 
+ROOT = Path(__file__).resolve().parents[2]
 VITALS = ("HR", "RespRate", "MAP", "SaO2", "Temp")
 TARGET = "demo_target"
 
@@ -31,8 +42,9 @@ def generate_synthetic_observations(
     rng = random.Random(seed)
     rows = []
     for patient_index in range(n_patients):
-        positive = patient_index % 2 == 0
-        risk = rng.uniform(0.2, 1.0) * (1 if positive else -1)
+        risk = rng.gauss(0, 1)
+        positive_probability = 1 / (1 + math.exp(-risk))
+        positive = rng.random() < positive_probability
         baseline = {
             "HR": rng.gauss(76, 8),
             "RespRate": rng.gauss(17, 2),
@@ -105,7 +117,7 @@ def run_smoke_test(
     n_patients: int = 400,
     n_hours: int = 24,
     seed: int = 42,
-) -> tuple[int, int]:
+) -> dict[str, int | float]:
     observations = generate_synthetic_observations(n_patients, n_hours, seed)
     target_counts = observations.groupby("patient_id")[TARGET].nunique()
     if not target_counts.eq(1).all():
@@ -132,8 +144,19 @@ def run_smoke_test(
     predictions = model.predict(x_test)
     if len(predictions) != len(y_test):
         raise RuntimeError("model prediction count does not match the synthetic test split")
+    positive_class_index = list(model.classes_).index(1)
+    probabilities = model.predict_proba(x_test)[:, positive_class_index]
 
-    return len(x_train), len(x_test)
+    return {
+        "train_patients": len(x_train),
+        "test_patients": len(x_test),
+        "accuracy": float(accuracy_score(y_test, predictions)),
+        "roc_auc": float(roc_auc_score(y_test, probabilities)),
+        "average_precision": float(average_precision_score(y_test, probabilities)),
+        "precision": float(precision_score(y_test, predictions, zero_division=0)),
+        "recall": float(recall_score(y_test, predictions, zero_division=0)),
+        "f1": float(f1_score(y_test, predictions, zero_division=0)),
+    }
 
 
 def main(argv: Sequence[str] | None = None) -> None:
@@ -143,15 +166,61 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--patients", type=int, default=400)
     parser.add_argument("--hours", type=int, default=24)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=ROOT / "reports" / "synthetic_mvp" / "synthetic_demo_metrics.json",
+    )
     args = parser.parse_args(argv)
 
-    train_count, test_count = run_smoke_test(args.patients, args.hours, args.seed)
-    print("SYNTHETIC DATA ONLY: software smoke test; not clinical evidence.")
-    print(f"Generated synthetic patients: {args.patients}; hours per patient: {args.hours}")
+    result = run_smoke_test(args.patients, args.hours, args.seed)
+    metrics = {
+        name: result[name]
+        for name in ("accuracy", "roc_auc", "average_precision", "precision", "recall", "f1")
+    }
+    report = {
+        "scope": "synthetic_only",
+        "data": {
+            "n_synthetic_subjects": args.patients,
+            "hours_per_subject": args.hours,
+            "seed": args.seed,
+        },
+        "target": {
+            "name": TARGET,
+            "definition": (
+                "stochastic label generated from a latent synthetic variable; "
+                "not a clinical outcome"
+            ),
+        },
+        "model": "StandardScaler + LogisticRegression",
+        "split": {
+            "method": "stratified subject-level split",
+            "train_subjects": result["train_patients"],
+            "test_subjects": result["test_patients"],
+        },
+        "metric_scope": "synthetic holdout only; not clinical model performance",
+        "metrics": metrics,
+        "interpretation": (
+            "Software demonstration only. These metrics do not estimate clinical "
+            "predictive performance and must not be presented as patient-data results."
+        ),
+    }
+    output_path = args.output.resolve()
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+
+    print("SYNTHETIC DATA ONLY: metrics are not clinical evidence.")
+    print(f"Generated synthetic subjects: {args.patients}; hours per subject: {args.hours}")
     print(f"Target: {TARGET}; model: standardized Logistic Regression")
-    print(f"Patient-level split: {train_count} train, {test_count} test")
-    print(f"Pipeline smoke test: PASS; produced {test_count} synthetic predictions.")
-    print("No clinical performance metrics were calculated.")
+    print(
+        f"Subject-level split: {result['train_patients']} train, "
+        f"{result['test_patients']} test"
+    )
+    print("Metrics on the synthetic holdout only:")
+    for name, value in metrics.items():
+        print(f"  {name}: {value:.3f}")
+    print(f"Machine-readable output: {output_path}")
+    print("Do not interpret these values as clinical performance.")
 
 
 if __name__ == "__main__":
