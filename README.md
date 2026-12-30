@@ -67,6 +67,7 @@ python src\demo\synthetic_mvp.py
 ```
 
 - Du lieu co the tai tao bang seed; target `demo_target` la nhan synthetic, khong phai MechVent, tu vong hay bien co benh nhan.
+- Cac phan phoi va xu huong duoc quy dinh minh hoa trong code, khong hieu chinh theo phan phoi benh nhan Challenge 2012/MIMIC-IV.
 - Demo tao dac trung theo tung benh nhan, tach train/test theo benh nhan va fit Logistic Regression.
 - Lenh tinh metric tren synthetic holdout va ghi vao `reports/synthetic_mvp/synthetic_demo_metrics.json`.
 - Cac metric nay phu thuoc hoan toan vao quy tac sinh nhan synthetic; chi minh hoa pipeline, khong do hieu nang tren du lieu benh nhan.

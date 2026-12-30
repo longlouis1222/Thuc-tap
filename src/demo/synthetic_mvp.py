@@ -185,6 +185,10 @@ def main(argv: Sequence[str] | None = None) -> None:
             "hours_per_subject": args.hours,
             "seed": args.seed,
         },
+        "generation": {
+            "method": "hand-specified synthetic vital trends and a stochastic latent-risk label",
+            "calibration": "not calibrated to Challenge 2012 or MIMIC-IV patient distributions",
+        },
         "target": {
             "name": TARGET,
             "definition": (
@@ -202,7 +206,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         "metrics": metrics,
         "interpretation": (
             "Software demonstration only. These metrics do not estimate clinical "
-            "predictive performance and must not be presented as patient-data results."
+            "predictive performance, are not calibrated to patient data, and must "
+            "not be presented as patient-data results."
         ),
     }
     output_path = args.output.resolve()

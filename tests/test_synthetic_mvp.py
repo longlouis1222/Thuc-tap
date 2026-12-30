@@ -45,6 +45,7 @@ class SyntheticMvpTests(unittest.TestCase):
         self.assertEqual(report["scope"], "synthetic_only")
         self.assertEqual(report["target"]["name"], "demo_target")
         self.assertIn("not a clinical outcome", report["target"]["definition"])
+        self.assertIn("not calibrated", report["generation"]["calibration"])
         self.assertEqual(set(report["metrics"]), {
             "accuracy",
             "roc_auc",

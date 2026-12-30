@@ -454,9 +454,9 @@ Không xóa lịch sử cập nhật cũ. Nếu thay đổi phương pháp, ghi 
 - **Ngày:** 30/12/2026
 - **Trạng thái tổng thể:** `BLOCKED_BY_GATE_1`
 - **Tác vụ đã thực hiện:** Mở rộng demo để tính metric trên synthetic holdout và xuất JSON có nhãn `synthetic_only`.
-- **Kết quả mô phỏng:** 400 đối tượng synthetic, 24 giờ/đối tượng; split theo đối tượng 300/100; Logistic Regression; accuracy 0.730, ROC-AUC 0.798, PR-AUC 0.812, precision 0.727, recall 0.769, F1 0.748.
+- **Kết quả mô phỏng:** 400 đối tượng synthetic, 24 giờ/đối tượng; split theo đối tượng 300/100; Logistic Regression; accuracy 0.730, ROC-AUC 0.798, Average Precision 0.812, precision 0.727, recall 0.769, F1 0.748.
 - **Đầu ra:** `reports/synthetic_mvp/synthetic_demo_metrics.json`.
-- **Giới hạn/diễn giải:** Target sinh ngẫu nhiên từ latent synthetic risk; các metric chỉ phản ánh cơ chế mô phỏng và không chứng minh hiệu năng trên bệnh nhân. Không thay đổi kết luận GATE 1.
+- **Giới hạn/diễn giải:** Phân phối và xu hướng được quy định minh họa trong code, không hiệu chỉnh theo Challenge 2012/MIMIC-IV; target sinh ngẫu nhiên từ latent synthetic risk. Các metric chỉ phản ánh cơ chế mô phỏng và không chứng minh hiệu năng trên bệnh nhân. Không thay đổi kết luận GATE 1.
 - **Kiểm chứng:** 3 unit test đạt; CLI chạy trên Windows/Python 3.12 và 3.14, cùng tạo ra kết quả giống nhau.
 - **Bước tiếp theo:** Cập nhật nội dung mục 3.1.9 trong DOCX để nói rõ các metric synthetic đã tính; không đưa chúng vào phần kết quả lâm sàng mục 3.2.
 

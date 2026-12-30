@@ -5,6 +5,10 @@
     "hours_per_subject": 24,
     "seed": 42
   },
+  "generation": {
+    "method": "hand-specified synthetic vital trends and a stochastic latent-risk label",
+    "calibration": "not calibrated to Challenge 2012 or MIMIC-IV patient distributions"
+  },
   "target": {
     "name": "demo_target",
     "definition": "stochastic label generated from a latent synthetic variable; not a clinical outcome"
@@ -24,5 +28,5 @@
     "recall": 0.7692307692307693,
     "f1": 0.7476635514018691
   },
-  "interpretation": "Software demonstration only. These metrics do not estimate clinical predictive performance and must not be presented as patient-data results."
+  "interpretation": "Software demonstration only. These metrics do not estimate clinical predictive performance, are not calibrated to patient data, and must not be presented as patient-data results."
 }
