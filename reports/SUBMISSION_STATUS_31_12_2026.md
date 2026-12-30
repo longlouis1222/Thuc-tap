@@ -58,3 +58,4 @@ Trước khi nộp, mở bản Word trong Microsoft Word, cập nhật mục l�
 - Target `demo_target` không phải outcome lâm sàng; chương trình chỉ xác nhận baseline fit/predict, không tính metric hiệu năng nghiên cứu.
 - Demo không thay thế dữ liệu Challenge 2012 hoặc MIMIC-IV và không làm thay đổi kết luận GATE 1.
 - 2 unit test và CLI đã chạy thành công trong virtual environment sạch Windows/Python 3.12.10 và trên Python 3.14.5; resolver dry-run cho Python 3.10 chọn dependency tương thích. Linux/macOS chưa kiểm thử.
+- Đoạn công khai giới hạn Synthetic MVP đã được bổ sung vào mục 3.1.9 của bản Word đã lưu; không đưa metric mô phỏng vào kết quả nghiên cứu.

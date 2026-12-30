@@ -430,6 +430,16 @@ Không xóa lịch sử cập nhật cũ. Nếu thay đổi phương pháp, ghi 
 - **Giới hạn:** Cần mở trong Word để kiểm tra phân trang và cập nhật mục lục/số trang nếu tài liệu có trường tương ứng.
 - **Bước tiếp theo:** Kiểm tra trực quan bản Word, đối chiếu mẫu chính thức và xác nhận với giảng viên hướng dẫn.
 
+### Log 012 – Bổ sung công khai MVP synthetic vào báo cáo
+
+- **Ngày:** 30/12/2026
+- **Trạng thái trước:** `BLOCKED_BY_GATE_1`
+- **Trạng thái sau:** `BLOCKED_BY_GATE_1`
+- **Tác vụ đã thực hiện:** Người dùng bổ sung đoạn minh bạch về Synthetic MVP vào bản Word, trong mục 3.1.9 “Trạng thái triển khai thực nghiệm”.
+- **Kết quả thực tế:** Đoạn nêu rõ 400 đối tượng giả lập, cửa sổ 24 giờ, split 300/100, baseline Logistic Regression, 100 dự đoán synthetic và không tính metric lâm sàng. Đã xác nhận nội dung có trong DOCX đã lưu và nằm trước mục 3.1.10.
+- **Quyết định:** Giữ nguyên DOCX do người dùng chỉnh sửa; GATE 1 vẫn không đạt và Synthetic MVP không được xem là kết quả thực nghiệm trên bệnh nhân.
+- **Bước tiếp theo:** Tạo mốc Git cho bản Word đã cập nhật; giữ mọi kết quả synthetic được gắn nhãn kiểm thử phần mềm.
+
 ### Log 011 – Tạo MVP kỹ thuật bằng dữ liệu synthetic
 
 - **Ngày:** 30/12/2026
