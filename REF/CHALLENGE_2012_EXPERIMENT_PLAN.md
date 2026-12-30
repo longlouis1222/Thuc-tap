@@ -2,11 +2,11 @@
 
 > **Phiên bản:** 1.0  
 > **Ngày lập:** 28/12/2026  
-> **Deadline báo cáo hiện tại:** 01/01/2027  
+> **Deadline báo cáo hiện tại:** 31/12/2026
 > **Trạng thái tổng thể:** `BLOCKED_BY_GATE_1`  
 > **Dataset giai đoạn 1:** PhysioNet/Computing in Cardiology Challenge 2012  
-> **Dataset dự kiến giai đoạn 2:** MIMIC-IV (đang chờ phê duyệt quyền truy cập)
-> **Cập nhật:** 29/12/2026 – Giai đoạn 0 hoàn tất. Giai đoạn 1 hoàn tất Dataset Audit; GATE 1 không đạt do không quan sát được chuyển trạng thái `MechVent` và không đủ bằng chứng timestamp hóa biến cố. Đã kiểm chứng khả năng cài đặt và chạy audit trên Windows/Python 3.14 trong môi trường sạch.
+> **Dataset dự kiến giai đoạn 2:** MIMIC-IV (không thể sử dụng trong phạm vi báo cáo hiện tại)
+> **Cập nhật:** 30/12/2026 – Giai đoạn 0 hoàn tất; Dataset Audit Challenge 2012 hoàn tất nhưng GATE 1 không đạt. Đã chạy Synthetic MVP riêng để kiểm tra kỹ thuật; không dùng kết quả mô phỏng làm bằng chứng lâm sàng.
 
 ---
 
@@ -439,6 +439,15 @@ Không xóa lịch sử cập nhật cũ. Nếu thay đổi phương pháp, ghi 
 - **Kết quả thực tế:** Đoạn nêu rõ 400 đối tượng giả lập, cửa sổ 24 giờ, split 300/100, baseline Logistic Regression, 100 dự đoán synthetic và không tính metric lâm sàng. Đã xác nhận nội dung có trong DOCX đã lưu và nằm trước mục 3.1.10.
 - **Quyết định:** Giữ nguyên DOCX do người dùng chỉnh sửa; GATE 1 vẫn không đạt và Synthetic MVP không được xem là kết quả thực nghiệm trên bệnh nhân.
 - **Bước tiếp theo:** Tạo mốc Git cho bản Word đã cập nhật; giữ mọi kết quả synthetic được gắn nhãn kiểm thử phần mềm.
+
+### Log 013 – Đồng bộ trạng thái kế hoạch trước khi nộp
+
+- **Ngày:** 30/12/2026
+- **Trạng thái tổng thể:** `BLOCKED_BY_GATE_1`
+- **Tác vụ đã thực hiện:** Rà soát trạng thái dataset, MVP, dependency và mốc nộp giữa kế hoạch với checklist submission.
+- **Kết quả:** MIMIC-IV được ghi nhận là không sử dụng được trong phạm vi báo cáo hiện tại; Synthetic MVP được ghi rõ là kiểm thử kỹ thuật; deadline kế hoạch được đồng bộ về 31/12/2026.
+- **Giới hạn:** Chưa có outcome lâm sàng hợp lệ để huấn luyện/đánh giá trên Challenge 2012; không có metric nghiên cứu.
+- **Bước tiếp theo:** Người dùng đối chiếu lần cuối với mẫu Khoa và nộp báo cáo; không chạy thêm thực nghiệm dự báo nếu chưa có nhãn/dữ liệu hợp lệ.
 
 ### Log 011 – Tạo MVP kỹ thuật bằng dữ liệu synthetic
 

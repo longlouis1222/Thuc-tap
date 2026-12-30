@@ -9,10 +9,12 @@ Nộp báo cáo theo nội dung đã hoàn thiện và ghi minh bạch rằng MI
 - Thực hiện theo `README.md`.
 - Script `src/data/download_challenge2012.py` tải và kiểm tra SHA-256 của Set A.
 - Script `src/data/dataset_audit.py` tạo lại toàn bộ báo cáo audit.
-- Bộ phụ thuộc được giới hạn ở `pandas>=2.0,<4.0`; đã chạy audit trên Windows với Python 3.12.10/pandas 3.0.6 và Python 3.14.5/pandas 3.1.2.
-- Dry-run dependency resolver cho Python 3.10/Windows chọn pandas 2.3.3; chưa kiểm thử chạy audit thực tế trên Python 3.10.
-- Đã kiểm tra end-to-end một shallow clone mới từ GitHub và chạy `setup.ps1`: tải/xác minh đủ 4000 file Set A, sau đó audit 4000 RecordID với 0 lỗi phân tích.
-- Các lệnh Linux/macOS có trong README nhưng chưa được kiểm tra trên những hệ điều hành đó.
+- `requirements.txt` gồm `pandas>=2.0,<4.0` cho audit và `scikit-learn>=1.5,<2.0` cho Synthetic MVP.
+- Audit đã chạy trên Windows với Python 3.12.10/pandas 3.0.6 và Python 3.14.5/pandas 3.1.2.
+- Synthetic MVP tests/CLI đã chạy trong virtual environment sạch Windows/Python 3.12.10 với pandas 3.1.2/scikit-learn 1.10.0 và trên Python 3.14.5/scikit-learn 1.9.0.
+- Dependency resolver dry-run hiện tại cho Python 3.10/Windows chọn pandas 2.3.3/scikit-learn 1.7.2; chưa chạy trực tiếp trên Python 3.10.
+- Shallow clone và `setup.ps1` đã được kiểm chứng trước khi thêm scikit-learn; sau thay đổi, cài requirements và chạy MVP trong virtual environment sạch thành công trên Python 3.12.
+- Linux/macOS chưa được kiểm tra.
 
 ## Đã hoàn thành
 
@@ -38,7 +40,7 @@ Nộp báo cáo theo nội dung đã hoàn thiện và ghi minh bạch rằng MI
 - Không thay Outcome bằng tử vong trong viện.
 - Không gộp MechVent với In-hospital death.
 - Không báo cáo metric, SHAP hoặc cảnh báo giả.
-- Tiếp tục Outcome tổng hợp chỉ trên MIMIC-IV sau khi được cấp quyền và audit dữ liệu.
+- Outcome tổng hợp chưa được kiểm chứng vì MIMIC-IV không sử dụng được trong phạm vi báo cáo; không thay thế bằng outcome không tương đương trên Challenge 2012.
 
 ## Nội dung cần nộp
 
