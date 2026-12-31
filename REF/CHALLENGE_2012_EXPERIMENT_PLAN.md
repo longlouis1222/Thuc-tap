@@ -460,6 +460,16 @@ Không xóa lịch sử cập nhật cũ. Nếu thay đổi phương pháp, ghi 
 - **Kiểm chứng:** 3 unit test đạt; CLI chạy trên Windows/Python 3.12 và 3.14, cùng tạo ra kết quả giống nhau.
 - **Bước tiếp theo:** Cập nhật nội dung mục 3.1.9 trong DOCX để nói rõ các metric synthetic đã tính; không đưa chúng vào phần kết quả lâm sàng mục 3.2.
 
+### Log 015 – Đồng bộ phần hạn chế với kết quả MVP
+
+- **Ngày:** 31/12/2026
+- **Trạng thái tổng thể:** `BLOCKED_BY_GATE_1`
+- **Tác vụ đã thực hiện:** Người dùng thay đoạn kiểm chứng thực nghiệm trong mục 3.5.3 để phân biệt MVP synthetic với thực nghiệm trên bệnh nhân.
+- **Kết quả kiểm tra:** Đoạn hiện nêu đúng pipeline synthetic, các metric synthetic holdout và giới hạn lâm sàng; nhãn mở đầu không còn lặp; câu cũ khẳng định pipeline chưa triển khai đã được loại bỏ. Mục 3.1.9 vẫn có mô tả synthetic.
+- **DOCX:** Đã lưu; metadata Word ghi 119 trang. Trường mục lục tự động còn tồn tại.
+- **Quyết định:** Nội dung phần trạng thái thực nghiệm và hạn chế đã nhất quán; synthetic metrics chỉ là kiểm thử minh họa, không thay đổi kết luận GATE 1.
+- **Bước tiếp theo:** Commit và đẩy bản DOCX đã rà soát cùng nhật ký cập nhật.
+
 ### Log 011 – Tạo MVP kỹ thuật bằng dữ liệu synthetic
 
 - **Ngày:** 30/12/2026

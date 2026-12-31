@@ -61,4 +61,4 @@ Trước khi nộp, mở bản Word trong Microsoft Word, cập nhật mục l�
 - Kết quả JSON: `reports/synthetic_mvp/synthetic_demo_metrics.json`; accuracy 0.730, ROC-AUC 0.798, Average Precision 0.812, precision 0.727, recall 0.769, F1 0.748. Đây là số liệu synthetic-only, phụ thuộc cơ chế sinh dữ liệu và không ước lượng hiệu năng lâm sàng.
 - Demo không thay thế dữ liệu Challenge 2012 hoặc MIMIC-IV và không làm thay đổi kết luận GATE 1.
 - 3 unit test và CLI đã chạy thành công trong virtual environment sạch Windows/Python 3.12.10 và trên Python 3.14.5; resolver dry-run cho Python 3.10 chọn dependency tương thích. Linux/macOS chưa kiểm thử.
-- Bản Word hiện có câu “không tính metric hiệu năng” từ phiên bản demo trước. Cần thay câu đó bằng phần mô tả và metric synthetic-only mới trong mục 3.1.9; không đưa các metric này vào phần đánh giá mô hình lâm sàng ở mục 3.2.
+- Mục 3.1.9 mô tả kiểm thử synthetic; mục 3.5.3 đã được đồng bộ, nêu metric synthetic và khẳng định rõ chúng không phải kết quả trên bệnh nhân. Không đưa các metric này vào phần đánh giá mô hình lâm sàng ở mục 3.2.
