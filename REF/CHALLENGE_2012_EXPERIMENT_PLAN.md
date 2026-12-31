@@ -580,6 +580,17 @@ Không xóa lịch sử cập nhật cũ. Nếu thay đổi phương pháp, ghi 
 - **Nội dung:** Khởi tạo kế hoạch thực nghiệm Challenge 2012 theo hướng Outcome tạm thời là khởi phát thở máy mới, có GATE 1 bắt buộc.
 - **Kết quả:** Chưa chạy dữ liệu, chưa có kết quả thực nghiệm.
 
+### Log 018 – Đồng bộ trạng thái MVP trong báo cáo Word
+
+- **Ngày:** 31/12/2026
+- **Trạng thái trước:** `BLOCKED_BY_GATE_1`
+- **Trạng thái sau:** `BLOCKED_BY_GATE_1`
+- **Tác vụ đã thực hiện:** Sửa mục 3.2.1 để giữ trạng thái MIMIC-IV chờ phê duyệt và phân biệt rõ metric synthetic với kết quả trên bệnh nhân; sửa mục 3.5.4 để ghi nhận kiểm thử kỹ thuật Synthetic MVP nhưng không tuyên bố có hệ thống lâm sàng đã kiểm chứng.
+- **Kiểm chứng:** Xác nhận đúng hai đoạn thay thế trong DOCX; kiểm tra tính toàn vẹn gói ZIP/XML và sự tồn tại của trường mục lục tự động.
+- **Giới hạn:** Chưa kiểm tra hiển thị, phân trang hoặc cập nhật mục lục bằng Word sau khi sửa.
+- **Quyết định:** GATE 1 tiếp tục không đạt; MIMIC-IV vẫn chờ phê duyệt; không có kết quả hiệu năng trên bệnh nhân.
+- **Bước tiếp theo:** Mở DOCX trong Word để rà soát bố cục cuối cùng trước khi nộp.
+
 ### Mẫu log cho lần cập nhật tiếp theo
 
 ```text

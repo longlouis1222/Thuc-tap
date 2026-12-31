@@ -73,5 +73,6 @@ Trước khi nộp, mở bản Word trong Microsoft Word, cập nhật mục l�
 - Bảng synthetic đã chuẩn bị: `reports/synthetic_mvp/prepared_synthetic_cohort.csv` (800 dòng, feature columns, `synthetic_event_6h`, split train/holdout); không chứa bản ghi Challenge 2012 hoặc dữ liệu bệnh nhân.
 - Demo không thay thế dữ liệu Challenge 2012 hoặc MIMIC-IV và không làm thay đổi kết luận GATE 1.
 - 3 unit test và CLI đã chạy thành công trên Windows/Python 3.12.10 và Python 3.14.5; Linux/macOS chưa kiểm thử.
-- Bản Word hiện đang ghi kết quả MVP phiên bản trước (400 đối tượng và một LR). Cần thay nội dung synthetic ở mục 3.1.9 và 3.5.3 bằng kết quả ba cấu hình mới; chỉ trình bày như kiểm thử synthetic, không đưa vào đánh giá mô hình lâm sàng ở mục 3.2.
-- Ngoài ra, rà soát và cập nhật mục 3.5.4 nếu còn câu khẳng định chưa có dữ liệu nào được dùng để kiểm thử; synthetic MVP đã chạy, nhưng không phải kiểm thử lâm sàng.
+- Bản Word đã cập nhật nội dung Synthetic MVP theo ba cấu hình tại mục 3.1.9 và phân biệt kiểm thử synthetic với kết quả trên bệnh nhân tại các mục liên quan; không dùng metric mô phỏng để kết luận lâm sàng.
+- Mục 3.2.1 làm rõ MIMIC-IV vẫn đang chờ phê duyệt và chưa có kết quả thực nghiệm trên bệnh nhân. Mục 3.5.4 đã thay câu phủ định việc kiểm thử bằng trạng thái chính xác: Synthetic MVP đã kiểm tra kỹ thuật, nhưng chưa có hệ thống được kiểm chứng trên dữ liệu bệnh nhân.
+- DOCX đã được kiểm tra tính toàn vẹn ZIP/XML và xác nhận trường mục lục tự động còn tồn tại. Cần mở lại trong Word để rà soát bố cục/phân trang sau cập nhật trước khi nộp.
