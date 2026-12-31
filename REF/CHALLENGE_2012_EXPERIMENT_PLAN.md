@@ -244,9 +244,22 @@ Chỉ thực hiện sau khi GATE 1 đạt.
 - Imputation, scaling, feature selection và tuning chỉ được fit trên train hoặc validation theo quy trình phù hợp; tuyệt đối không fit trên test.
 - Sinh cửa sổ sau khi đã chia `RecordID` vào các split để tránh cùng lượt ICU xuất hiện ở nhiều tập.
 
+### Nhánh kiểm thử kỹ thuật synthetic (không thay thế Giai đoạn 2 trên dữ liệu lâm sàng)
+
+- **Trạng thái nhánh synthetic:** `COMPLETED_FOR_TECHNICAL_DEMO`
+- [x] Sinh nhãn synthetic `synthetic_event_6h` theo horizon mô phỏng; nhãn tách khỏi bảng quan sát và không phải outcome bệnh nhân.
+- [x] Tạo dữ liệu quan sát 24 giờ; xây dựng current-value và temporal features (mean, standard deviation, slope).
+- [x] Chia holdout theo đối tượng trước khi fit model; giữ các giá trị scaling bên trong pipeline Logistic Regression để fit trên train.
+- [x] Xuất bảng feature/label/split tái lập tại `reports/synthetic_mvp/prepared_synthetic_cohort.csv`.
+- [ ] Kiểm chứng Index Time, censoring, MechVent missingness, đơn vị lâm sàng, outlier, imputation và sequence representation trên dữ liệu thật.
+
+> Nhánh synthetic chỉ chứng minh các bước phần mềm có thể chạy với nhãn/feature giả lập. Không đánh dấu các checklist lâm sàng phía trên là hoàn thành; Giai đoạn 2 của Challenge 2012 vẫn `BLOCKED_BY_GATE_1`.
+
 ## Giai đoạn 3 – Chia dữ liệu và huấn luyện mô hình
 
 **Trạng thái:** `BLOCKED_BY_GIAI_DOAN_2`
+
+Nhánh so sánh mô hình synthetic (LR current-value, LR temporal features, RF temporal features) đã chạy để kiểm thử kỹ thuật; không hoàn thành hoặc thay thế Giai đoạn 3 trên dữ liệu bệnh nhân.
 
 - [ ] Chia train/validation/test theo `RecordID`.
 - [ ] Tỷ lệ khởi đầu 70/15/15 nếu số lượng mẫu cho phép.
@@ -481,6 +494,17 @@ Không xóa lịch sử cập nhật cũ. Nếu thay đổi phương pháp, ghi 
 - **Giới hạn:** Outcome được sinh từ latent synthetic risk; không hiệu chỉnh theo Challenge 2012/MIMIC-IV. Không xem các metric là hiệu năng lâm sàng hoặc kết luận temporal features tốt hơn trên bệnh nhân. GATE 1 vẫn không đạt.
 - **Kiểm chứng:** 3 unit test và CLI đạt trên Windows/Python 3.12 và 3.14; cùng seed tạo cùng metric trong hai môi trường.
 - **Bước tiếp theo:** Cập nhật phần mô tả synthetic trong DOCX để phản ánh đúng 3 cấu hình và ghi rõ kết quả chỉ thuộc mô phỏng; giữ MIMIC-IV là hướng tương lai đang chờ phê duyệt.
+
+### Log 017 – Xuất dữ liệu đã chuẩn bị cho nhánh synthetic
+
+- **Ngày:** 31/12/2026
+- **Trạng thái Giai đoạn 2 lâm sàng:** `BLOCKED_BY_GATE_1`
+- **Tác vụ đã thực hiện:** Bổ sung xuất bảng đã chuẩn bị gồm current-value, temporal features, nhãn synthetic 6 giờ và split theo đối tượng.
+- **Đầu ra:** `reports/synthetic_mvp/prepared_synthetic_cohort.csv`; 800 hàng, 23 cột; 205 nhãn dương, 595 nhãn âm; 600 train và 200 holdout.
+- **Kiểm tra leakage:** Bảng feature không chứa cột outcome; nhãn tách riêng, split gắn ở cấp đối tượng và scaling LR fit trong pipeline trên train.
+- **Kiểm chứng:** 3 unit test và CLI xuất dữ liệu/metric thành công trên Windows/Python 3.12 và 3.14.
+- **Giới hạn:** Dữ liệu không có missingness, censoring, đơn vị/outlier lâm sàng hoặc sequence tensor; không kiểm chứng các bước đó trên bệnh nhân. Không đánh dấu các checklist Giai đoạn 2 lâm sàng đã hoàn thành.
+- **Bước tiếp theo:** Cập nhật báo cáo Word để phản ánh kết quả ba cấu hình mới; giữ GATE 1 và MIMIC-IV status riêng biệt.
 
 ### Log 011 – Tạo MVP kỹ thuật bằng dữ liệu synthetic
 

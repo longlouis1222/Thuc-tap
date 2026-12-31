@@ -71,6 +71,7 @@ python src\demo\synthetic_mvp.py
 - So sanh Logistic Regression tren current value, Logistic Regression tren temporal features (mean/std/slope), va Random Forest tren temporal features.
 - Chia train/holdout theo doi tuong (75/25), tranh tach cac gio cua cung mot doi tuong vao ca hai tap.
 - Lenh tinh metric tren synthetic holdout va ghi vao `reports/synthetic_mvp/synthetic_demo_metrics.json`.
+- Bang da tien xu ly gom current-value, temporal features, nhan va split duoc ghi vao `reports/synthetic_mvp/prepared_synthetic_cohort.csv`; ten file va cot target danh dau ro synthetic.
 - Cac metric phu thuoc vao quy tac sinh nhan synthetic; chi minh hoa pipeline, khong do hieu nang tren du lieu benh nhan.
 - Khong trich dan ket qua demo nay nhu bang chung ve hieu nang du bao hoac hieu qua lam sang.
 - Cai dat them dependency `scikit-learn` tu `requirements.txt`.

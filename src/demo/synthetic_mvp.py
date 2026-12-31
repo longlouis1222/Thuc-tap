@@ -158,6 +158,7 @@ def run_experiment(
     observation_hours: int = 24,
     prediction_horizon_hours: int = 6,
     seed: int = 42,
+    data_output_path: Path | None = None,
 ) -> dict[str, object]:
     observations, labels = generate_synthetic_cohort(
         n_subjects=n_subjects,
@@ -178,6 +179,20 @@ def run_experiment(
     )
     y_train = labels.loc[train_ids]
     y_test = labels.loc[test_ids]
+    prepared_dataset = (
+        current_features.add_prefix("current__")
+        .join(temporal_features.add_prefix("temporal__"))
+        .join(labels)
+        .rename_axis("synthetic_subject_id")
+        .reset_index()
+    )
+    train_id_set = set(train_ids)
+    prepared_dataset["split"] = prepared_dataset["synthetic_subject_id"].map(
+        lambda subject_id: "train" if subject_id in train_id_set else "holdout"
+    )
+    if data_output_path is not None:
+        data_output_path.parent.mkdir(parents=True, exist_ok=True)
+        prepared_dataset.to_csv(data_output_path, index=False)
 
     configurations = {
         "logistic_regression_current_value": (
@@ -249,6 +264,11 @@ def main(argv: Sequence[str] | None = None) -> None:
         type=Path,
         default=ROOT / "reports" / "synthetic_mvp" / "synthetic_demo_metrics.json",
     )
+    parser.add_argument(
+        "--data-output",
+        type=Path,
+        default=ROOT / "reports" / "synthetic_mvp" / "prepared_synthetic_cohort.csv",
+    )
     args = parser.parse_args(argv)
 
     experiment = run_experiment(
@@ -256,6 +276,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         observation_hours=args.observation_hours,
         prediction_horizon_hours=args.horizon_hours,
         seed=args.seed,
+        data_output_path=args.data_output,
     )
     report = {
         "scope": "synthetic_only",
@@ -288,6 +309,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     output_path = args.output.resolve()
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    data_output_path = args.data_output.resolve()
 
     print("SYNTHETIC DATA ONLY: results are not clinical evidence.")
     print(
@@ -305,6 +327,7 @@ def main(argv: Sequence[str] | None = None) -> None:
             f"AP={metrics['average_precision']:.3f}, F1={metrics['f1']:.3f}"
         )
     print(f"Machine-readable output: {output_path}")
+    print(f"Prepared synthetic feature/label table: {data_output_path}")
     print("Do not interpret these values as patient-data model performance.")
 
 

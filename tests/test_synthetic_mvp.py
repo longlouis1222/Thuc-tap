@@ -63,15 +63,33 @@ class SyntheticMvpTests(unittest.TestCase):
     def test_cli_writes_explicitly_synthetic_metrics(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             output_path = Path(directory) / "synthetic_metrics.json"
+            data_output_path = Path(directory) / "prepared_synthetic_cohort.csv"
             with redirect_stdout(StringIO()):
-                main(["--subjects", "80", "--seed", "7", "--output", str(output_path)])
+                main([
+                    "--subjects",
+                    "80",
+                    "--seed",
+                    "7",
+                    "--output",
+                    str(output_path),
+                    "--data-output",
+                    str(data_output_path),
+                ])
             report = json.loads(output_path.read_text(encoding="utf-8"))
+            prepared = pd.read_csv(data_output_path)
 
         self.assertEqual(report["scope"], "synthetic_only")
         self.assertEqual(report["target"]["name"], "synthetic_event_6h")
         self.assertIn("not a clinical outcome", report["target"]["definition"])
         self.assertIn("not calibrated", report["generation"]["calibration"])
         self.assertEqual(len(report["models"]), 3)
+        self.assertEqual(len(prepared), 80)
+        self.assertEqual(set(prepared["split"]), {"train", "holdout"})
+        self.assertEqual(
+            prepared["synthetic_event_6h"].sum(),
+            report["data"]["positive_subjects"],
+        )
+        self.assertTrue(any(name.startswith("temporal__") for name in prepared.columns))
 
 
 if __name__ == "__main__":

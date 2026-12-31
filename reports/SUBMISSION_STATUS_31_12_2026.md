@@ -41,6 +41,8 @@ Nộp báo cáo với mô tả rõ MIMIC-IV vẫn đang chờ phê duyệt và l
 - Không gộp MechVent với In-hospital death.
 - Không báo cáo metric, SHAP hoặc cảnh báo synthetic như kết quả lâm sàng.
 - Outcome tổng hợp chưa được kiểm chứng vì quyền MIMIC-IV vẫn đang chờ phê duyệt; giữ đây là hướng nghiên cứu tương lai, không thay bằng outcome không tương đương trên Challenge 2012.
+- Giai đoạn 2 trên dữ liệu lâm sàng vẫn `BLOCKED_BY_GATE_1`; không tạo nhãn MechVent từ giá trị thiếu hoặc tự thay outcome.
+- Nhánh chuẩn bị kỹ thuật synthetic đã sinh target 6 giờ, trích xuất current/temporal features và xuất bảng train/holdout (`prepared_synthetic_cohort.csv`, 800 hàng, 23 cột); đây không phải hoàn thành Giai đoạn 2 lâm sàng.
 
 ## Nội dung cần nộp
 
@@ -52,7 +54,7 @@ Nộp báo cáo với mô tả rõ MIMIC-IV vẫn đang chờ phê duyệt và l
 
 Trước khi nộp, mở bản Word trong Microsoft Word, cập nhật mục lục/số trang nếu có, kiểm tra hình thức theo mẫu chính thức của Khoa và lưu lại.
 
-**Rà soát mục lục ngày 30/12:** Theo xác nhận của người dùng, mục lục đã được cập nhật, trang cuối đã được kiểm tra và DOCX đã lưu. Bản lưu có tiêu đề “MỤC LỤC”, trường TOC tự động và metadata 118 trang. Chưa đối chiếu độc lập với mẫu định dạng chính thức của Khoa.
+**Rà soát mục lục ngày 30/12:** Theo xác nhận của người dùng, mục lục đã được cập nhật, trang cuối đã được kiểm tra và DOCX đã lưu. Bản lưu được kiểm tra sau đó có tiêu đề “MỤC LỤC”, trường TOC tự động và metadata 119 trang. Chưa đối chiếu độc lập với mẫu định dạng chính thức của Khoa.
 
 ## MVP kỹ thuật synthetic
 
@@ -68,6 +70,8 @@ Trước khi nộp, mở bản Word trong Microsoft Word, cập nhật mục l�
 
 - Synthetic holdout gồm 200 đối tượng (51 dương, 149 âm); cohort gồm 205 nhãn dương và 595 nhãn âm.
 - Kết quả JSON: `reports/synthetic_mvp/synthetic_demo_metrics.json`; có thêm Accuracy, Precision và Recall cho từng cấu hình. Các số chỉ phản ánh cơ chế mô phỏng, không ước lượng hiệu năng lâm sàng.
+- Bảng synthetic đã chuẩn bị: `reports/synthetic_mvp/prepared_synthetic_cohort.csv` (800 dòng, feature columns, `synthetic_event_6h`, split train/holdout); không chứa bản ghi Challenge 2012 hoặc dữ liệu bệnh nhân.
 - Demo không thay thế dữ liệu Challenge 2012 hoặc MIMIC-IV và không làm thay đổi kết luận GATE 1.
 - 3 unit test và CLI đã chạy thành công trên Windows/Python 3.12.10 và Python 3.14.5; Linux/macOS chưa kiểm thử.
 - Bản Word hiện đang ghi kết quả MVP phiên bản trước (400 đối tượng và một LR). Cần thay nội dung synthetic ở mục 3.1.9 và 3.5.3 bằng kết quả ba cấu hình mới; chỉ trình bày như kiểm thử synthetic, không đưa vào đánh giá mô hình lâm sàng ở mục 3.2.
+- Ngoài ra, rà soát và cập nhật mục 3.5.4 nếu còn câu khẳng định chưa có dữ liệu nào được dùng để kiểm thử; synthetic MVP đã chạy, nhưng không phải kiểm thử lâm sàng.
