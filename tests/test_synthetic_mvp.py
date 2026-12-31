@@ -8,52 +8,70 @@ from pathlib import Path
 import pandas as pd
 
 from src.demo.synthetic_mvp import (
-    build_patient_features,
-    generate_synthetic_observations,
+    build_feature_sets,
+    generate_synthetic_cohort,
     main,
-    run_smoke_test,
+    run_experiment,
 )
 
 
 class SyntheticMvpTests(unittest.TestCase):
-    def test_generation_is_reproducible_and_target_is_patient_level(self) -> None:
-        first = generate_synthetic_observations(n_patients=40, seed=7)
-        second = generate_synthetic_observations(n_patients=40, seed=7)
-        pd.testing.assert_frame_equal(first, second)
-        self.assertTrue(first.groupby("patient_id")["demo_target"].nunique().eq(1).all())
+    def test_generation_is_reproducible_and_outcome_is_separate(self) -> None:
+        first_observations, first_labels = generate_synthetic_cohort(n_subjects=80, seed=7)
+        second_observations, second_labels = generate_synthetic_cohort(n_subjects=80, seed=7)
+        pd.testing.assert_frame_equal(first_observations, second_observations)
+        pd.testing.assert_series_equal(first_labels, second_labels)
+        self.assertNotIn("synthetic_event_6h", first_observations.columns)
+        self.assertEqual(len(first_labels), 80)
+        _, longer_horizon_labels = generate_synthetic_cohort(
+            n_subjects=80,
+            prediction_horizon_hours=12,
+            seed=7,
+        )
+        self.assertGreaterEqual(
+            int(longer_horizon_labels.sum()),
+            int(first_labels.sum()),
+        )
 
-    def test_features_exclude_target_and_smoke_test_predicts(self) -> None:
-        observations = generate_synthetic_observations(n_patients=40, seed=7)
-        features = build_patient_features(observations)
-        self.assertNotIn("demo_target", features.columns)
-        self.assertEqual(len(features), 40)
-        first = run_smoke_test(n_patients=40, seed=7)
-        second = run_smoke_test(n_patients=40, seed=7)
+    def test_feature_representations_and_experiment_metrics(self) -> None:
+        observations, labels = generate_synthetic_cohort(n_subjects=80, seed=7)
+        current, temporal = build_feature_sets(observations)
+        self.assertEqual(len(current), 80)
+        self.assertEqual(len(temporal), 80)
+        self.assertNotIn("synthetic_event_6h", current.columns)
+        self.assertNotIn("synthetic_event_6h", temporal.columns)
+        self.assertEqual(set(current.index), set(labels.index))
+        self.assertTrue(any(name.endswith("_slope_per_hour") for name in temporal.columns))
+
+        first = run_experiment(n_subjects=80, seed=7)
+        second = run_experiment(n_subjects=80, seed=7)
         self.assertEqual(first, second)
-        self.assertEqual(first["train_patients"] + first["test_patients"], 40)
-        for metric in ("accuracy", "roc_auc", "average_precision", "precision", "recall", "f1"):
-            self.assertGreaterEqual(first[metric], 0.0)
-            self.assertLessEqual(first[metric], 1.0)
+        self.assertEqual(first["split"]["train_subjects"] + first["split"]["test_subjects"], 80)
+        self.assertEqual(
+            set(first["results"]),
+            {
+                "logistic_regression_current_value",
+                "logistic_regression_temporal_features",
+                "random_forest_temporal_features",
+            },
+        )
+        for metrics in first["results"].values():
+            for value in metrics.values():
+                self.assertGreaterEqual(value, 0.0)
+                self.assertLessEqual(value, 1.0)
 
     def test_cli_writes_explicitly_synthetic_metrics(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             output_path = Path(directory) / "synthetic_metrics.json"
             with redirect_stdout(StringIO()):
-                main(["--patients", "40", "--seed", "7", "--output", str(output_path)])
+                main(["--subjects", "80", "--seed", "7", "--output", str(output_path)])
             report = json.loads(output_path.read_text(encoding="utf-8"))
 
         self.assertEqual(report["scope"], "synthetic_only")
-        self.assertEqual(report["target"]["name"], "demo_target")
+        self.assertEqual(report["target"]["name"], "synthetic_event_6h")
         self.assertIn("not a clinical outcome", report["target"]["definition"])
         self.assertIn("not calibrated", report["generation"]["calibration"])
-        self.assertEqual(set(report["metrics"]), {
-            "accuracy",
-            "roc_auc",
-            "average_precision",
-            "precision",
-            "recall",
-            "f1",
-        })
+        self.assertEqual(len(report["models"]), 3)
 
 
 if __name__ == "__main__":

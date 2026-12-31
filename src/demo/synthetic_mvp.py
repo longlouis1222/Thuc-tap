@@ -1,4 +1,4 @@
-"""Run a synthetic-only model smoke test; this is not clinical evidence."""
+"""Compare temporal prediction pipelines on synthetic-only data."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 import pandas as pd
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     accuracy_score,
@@ -26,25 +27,38 @@ from sklearn.preprocessing import StandardScaler
 
 ROOT = Path(__file__).resolve().parents[2]
 VITALS = ("HR", "RespRate", "MAP", "SaO2", "Temp")
-TARGET = "demo_target"
+TARGET = "synthetic_event_6h"
 
 
-def generate_synthetic_observations(
-    n_patients: int = 400,
-    n_hours: int = 24,
+def _sigmoid(value: float) -> float:
+    return 1 / (1 + math.exp(-value))
+
+
+def generate_synthetic_cohort(
+    n_subjects: int = 800,
+    observation_hours: int = 24,
+    prediction_horizon_hours: int = 6,
     seed: int = 42,
-) -> pd.DataFrame:
-    if n_patients < 20:
-        raise ValueError("n_patients must be at least 20 for a stratified smoke test")
-    if n_hours < 2:
-        raise ValueError("n_hours must be at least 2 to calculate temporal features")
+) -> tuple[pd.DataFrame, pd.Series]:
+    if n_subjects < 40:
+        raise ValueError("n_subjects must be at least 40 for stratified train/test evaluation")
+    if observation_hours < 2:
+        raise ValueError("observation_hours must be at least 2")
+    if prediction_horizon_hours < 1:
+        raise ValueError("prediction_horizon_hours must be positive")
 
     rng = random.Random(seed)
     rows = []
-    for patient_index in range(n_patients):
-        risk = rng.gauss(0, 1)
-        positive_probability = 1 / (1 + math.exp(-risk))
-        positive = rng.random() < positive_probability
+    labels = {}
+    for subject_index in range(n_subjects):
+        subject_id = f"SYNTHETIC_{subject_index:04d}"
+        latent_risk = rng.gauss(0, 1)
+        hourly_event_probability = _sigmoid(-3.3 + latent_risk)
+        event_probability = 1 - (
+            1 - hourly_event_probability
+        ) ** prediction_horizon_hours
+        labels[subject_id] = int(rng.random() < event_probability)
+
         baseline = {
             "HR": rng.gauss(76, 8),
             "RespRate": rng.gauss(17, 2),
@@ -53,103 +67,83 @@ def generate_synthetic_observations(
             "Temp": rng.gauss(36.8, 0.3),
         }
         slopes = {
-            "HR": 0.02 + 0.45 * risk,
-            "RespRate": 0.01 + 0.12 * risk,
-            "MAP": -0.02 - 0.28 * risk,
-            "SaO2": -0.005 - 0.06 * risk,
-            "Temp": 0.001 + 0.018 * risk,
+            "HR": 0.03 + 0.55 * latent_risk,
+            "RespRate": 0.015 + 0.15 * latent_risk,
+            "MAP": -0.02 - 0.34 * latent_risk,
+            "SaO2": -0.005 - 0.07 * latent_risk,
+            "Temp": 0.001 + 0.02 * latent_risk,
         }
 
-        for hour in range(n_hours):
-            row = {
-                "patient_id": f"SYNTHETIC_{patient_index:04d}",
-                "hour": hour,
-                TARGET: int(positive),
-            }
+        for hour in range(observation_hours):
+            row = {"subject_id": subject_id, "hour": hour}
             for vital in VITALS:
-                row[vital] = baseline[vital] + slopes[vital] * hour + rng.gauss(0, 0.35)
+                row[vital] = baseline[vital] + slopes[vital] * hour + rng.gauss(0, 0.8)
             rows.append(row)
 
-    return pd.DataFrame(rows)
+    observations = pd.DataFrame(rows)
+    outcomes = pd.Series(labels, name=TARGET, dtype="int64").sort_index()
+    return observations, outcomes
 
 
-def build_patient_features(observations: pd.DataFrame) -> pd.DataFrame:
-    required = {"patient_id", "hour", *VITALS}
+def build_feature_sets(observations: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    required = {"subject_id", "hour", *VITALS}
     missing = required.difference(observations.columns)
     if missing:
         raise ValueError(f"Missing required columns: {', '.join(sorted(missing))}")
     if observations.empty:
         raise ValueError("observations must not be empty")
     if observations[list(VITALS)].isna().any().any():
-        raise ValueError("synthetic MVP observations must not contain missing vital values")
+        raise ValueError("synthetic observations must not contain missing vital values")
 
-    feature_rows = []
-    for patient_id, patient in observations.groupby("patient_id", sort=True):
-        patient = patient.sort_values("hour")
-        hours = patient["hour"].astype(float).tolist()
+    current_rows = []
+    temporal_rows = []
+    for subject_id, subject in observations.groupby("subject_id", sort=True):
+        subject = subject.sort_values("hour")
+        hours = subject["hour"].astype(float).tolist()
         if len(set(hours)) != len(hours):
-            raise ValueError(f"Duplicate observation hour for {patient_id}")
+            raise ValueError(f"Duplicate observation hour for {subject_id}")
 
         mean_hour = sum(hours) / len(hours)
         hour_variance = sum((hour - mean_hour) ** 2 for hour in hours)
-        row = {"patient_id": patient_id}
+        current = {}
+        temporal = {}
         for vital in VITALS:
-            values = patient[vital].astype(float).tolist()
+            values = subject[vital].astype(float).tolist()
             mean_value = sum(values) / len(values)
             variance = sum((value - mean_value) ** 2 for value in values) / len(values)
             covariance = sum(
                 (hour - mean_hour) * (value - mean_value)
                 for hour, value in zip(hours, values)
             )
-            row[f"{vital}_mean"] = mean_value
-            row[f"{vital}_std"] = math.sqrt(variance)
-            row[f"{vital}_first"] = values[0]
-            row[f"{vital}_last"] = values[-1]
-            row[f"{vital}_slope_per_hour"] = (
+            current[f"{vital}_current"] = values[-1]
+            temporal[f"{vital}_mean"] = mean_value
+            temporal[f"{vital}_std"] = math.sqrt(variance)
+            temporal[f"{vital}_slope_per_hour"] = (
                 covariance / hour_variance if hour_variance else 0.0
             )
-        feature_rows.append(row)
+        current_rows.append((subject_id, current))
+        temporal_rows.append((subject_id, temporal))
 
-    return pd.DataFrame(feature_rows).set_index("patient_id")
+    current_features = pd.DataFrame.from_dict(
+        dict(current_rows), orient="index"
+    ).sort_index()
+    temporal_features = pd.DataFrame.from_dict(
+        dict(temporal_rows), orient="index"
+    ).sort_index()
+    return current_features, temporal_features
 
 
-def run_smoke_test(
-    n_patients: int = 400,
-    n_hours: int = 24,
-    seed: int = 42,
-) -> dict[str, int | float]:
-    observations = generate_synthetic_observations(n_patients, n_hours, seed)
-    target_counts = observations.groupby("patient_id")[TARGET].nunique()
-    if not target_counts.eq(1).all():
-        raise ValueError(f"{TARGET} must be constant within each synthetic patient")
-
-    features = build_patient_features(observations)
-    labels = observations.groupby("patient_id", sort=True)[TARGET].first()
-    labels = labels.reindex(features.index)
-    if labels.value_counts().min() < 2:
-        raise ValueError("both synthetic target classes need at least two patients")
-
-    x_train, x_test, y_train, y_test = train_test_split(
-        features,
-        labels,
-        test_size=0.25,
-        random_state=seed,
-        stratify=labels,
-    )
-    model = make_pipeline(
-        StandardScaler(),
-        LogisticRegression(max_iter=1000, random_state=seed),
-    )
+def _evaluate(
+    model: object,
+    x_train: pd.DataFrame,
+    x_test: pd.DataFrame,
+    y_train: pd.Series,
+    y_test: pd.Series,
+) -> dict[str, float]:
     model.fit(x_train, y_train)
     predictions = model.predict(x_test)
-    if len(predictions) != len(y_test):
-        raise RuntimeError("model prediction count does not match the synthetic test split")
-    positive_class_index = list(model.classes_).index(1)
-    probabilities = model.predict_proba(x_test)[:, positive_class_index]
-
+    probabilities = model.predict_proba(x_test)[:, 1]
     return {
-        "train_patients": len(x_train),
-        "test_patients": len(x_test),
         "accuracy": float(accuracy_score(y_test, predictions)),
         "roc_auc": float(roc_auc_score(y_test, probabilities)),
         "average_precision": float(average_precision_score(y_test, probabilities)),
@@ -159,12 +153,96 @@ def run_smoke_test(
     }
 
 
+def run_experiment(
+    n_subjects: int = 800,
+    observation_hours: int = 24,
+    prediction_horizon_hours: int = 6,
+    seed: int = 42,
+) -> dict[str, object]:
+    observations, labels = generate_synthetic_cohort(
+        n_subjects=n_subjects,
+        observation_hours=observation_hours,
+        prediction_horizon_hours=prediction_horizon_hours,
+        seed=seed,
+    )
+    current_features, temporal_features = build_feature_sets(observations)
+    labels = labels.reindex(current_features.index)
+    if labels.isna().any() or labels.nunique() != 2 or labels.value_counts().min() < 2:
+        raise ValueError("Synthetic cohort must contain both outcome classes")
+
+    train_ids, test_ids = train_test_split(
+        labels.index.tolist(),
+        test_size=0.25,
+        random_state=seed,
+        stratify=labels.tolist(),
+    )
+    y_train = labels.loc[train_ids]
+    y_test = labels.loc[test_ids]
+
+    configurations = {
+        "logistic_regression_current_value": (
+            make_pipeline(
+                StandardScaler(),
+                LogisticRegression(max_iter=1000, random_state=seed),
+            ),
+            current_features,
+        ),
+        "logistic_regression_temporal_features": (
+            make_pipeline(
+                StandardScaler(),
+                LogisticRegression(max_iter=1000, random_state=seed),
+            ),
+            temporal_features,
+        ),
+        "random_forest_temporal_features": (
+            RandomForestClassifier(
+                n_estimators=200,
+                min_samples_leaf=4,
+                class_weight="balanced",
+                random_state=seed,
+                n_jobs=1,
+            ),
+            temporal_features,
+        ),
+    }
+
+    results = {}
+    for name, (model, features) in configurations.items():
+        results[name] = _evaluate(
+            model,
+            features.loc[train_ids],
+            features.loc[test_ids],
+            y_train,
+            y_test,
+        )
+
+    return {
+        "data": {
+            "n_synthetic_subjects": n_subjects,
+            "observation_window_hours": observation_hours,
+            "prediction_horizon_hours": prediction_horizon_hours,
+            "seed": seed,
+            "positive_subjects": int(labels.sum()),
+            "negative_subjects": int(n_subjects - labels.sum()),
+        },
+        "split": {
+            "method": "stratified subject-level holdout",
+            "train_subjects": len(train_ids),
+            "test_subjects": len(test_ids),
+            "test_positive_subjects": int(y_test.sum()),
+            "test_negative_subjects": int(len(y_test) - y_test.sum()),
+        },
+        "results": results,
+    }
+
+
 def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
-        description="Run a synthetic-only MVP smoke test (not clinical evidence)."
+        description="Compare temporal models on synthetic-only data, not clinical evidence."
     )
-    parser.add_argument("--patients", type=int, default=400)
-    parser.add_argument("--hours", type=int, default=24)
+    parser.add_argument("--subjects", type=int, default=800)
+    parser.add_argument("--observation-hours", type=int, default=24)
+    parser.add_argument("--horizon-hours", type=int, default=6)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument(
         "--output",
@@ -173,59 +251,61 @@ def main(argv: Sequence[str] | None = None) -> None:
     )
     args = parser.parse_args(argv)
 
-    result = run_smoke_test(args.patients, args.hours, args.seed)
-    metrics = {
-        name: result[name]
-        for name in ("accuracy", "roc_auc", "average_precision", "precision", "recall", "f1")
-    }
+    experiment = run_experiment(
+        n_subjects=args.subjects,
+        observation_hours=args.observation_hours,
+        prediction_horizon_hours=args.horizon_hours,
+        seed=args.seed,
+    )
     report = {
         "scope": "synthetic_only",
-        "data": {
-            "n_synthetic_subjects": args.patients,
-            "hours_per_subject": args.hours,
-            "seed": args.seed,
-        },
         "generation": {
-            "method": "hand-specified synthetic vital trends and a stochastic latent-risk label",
+            "method": (
+                "hand-specified synthetic vital-sign trajectories; future-window "
+                "event label sampled from latent synthetic risk"
+            ),
             "calibration": "not calibrated to Challenge 2012 or MIMIC-IV patient distributions",
         },
         "target": {
             "name": TARGET,
             "definition": (
-                "stochastic label generated from a latent synthetic variable; "
-                "not a clinical outcome"
+                "synthetic event sampled for the prediction horizon; not a clinical outcome"
             ),
         },
-        "model": "StandardScaler + LogisticRegression",
-        "split": {
-            "method": "stratified subject-level split",
-            "train_subjects": result["train_patients"],
-            "test_subjects": result["test_patients"],
+        "feature_sets": {
+            "current_value": "last observed value in the observation window",
+            "temporal_features": "mean, standard deviation, and linear slope over the observation window",
         },
-        "metric_scope": "synthetic holdout only; not clinical model performance",
-        "metrics": metrics,
+        "models": experiment["results"],
+        "data": experiment["data"],
+        "split": experiment["split"],
+        "metric_scope": "synthetic subject-level holdout only; not clinical performance",
         "interpretation": (
-            "Software demonstration only. These metrics do not estimate clinical "
-            "predictive performance, are not calibrated to patient data, and must "
-            "not be presented as patient-data results."
+            "Software demonstration only. Results depend on the synthetic generator and "
+            "do not estimate clinical predictive performance or answer clinical research questions."
         ),
     }
     output_path = args.output.resolve()
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
 
-    print("SYNTHETIC DATA ONLY: metrics are not clinical evidence.")
-    print(f"Generated synthetic subjects: {args.patients}; hours per subject: {args.hours}")
-    print(f"Target: {TARGET}; model: standardized Logistic Regression")
+    print("SYNTHETIC DATA ONLY: results are not clinical evidence.")
     print(
-        f"Subject-level split: {result['train_patients']} train, "
-        f"{result['test_patients']} test"
+        f"Subjects: {args.subjects}; observation: {args.observation_hours}h; "
+        f"synthetic prediction horizon: {args.horizon_hours}h"
     )
-    print("Metrics on the synthetic holdout only:")
-    for name, value in metrics.items():
-        print(f"  {name}: {value:.3f}")
+    print(
+        f"Subject split: {experiment['split']['train_subjects']} train, "
+        f"{experiment['split']['test_subjects']} holdout"
+    )
+    print("Model / feature-set comparison (synthetic holdout):")
+    for name, metrics in experiment["results"].items():
+        print(
+            f"  {name}: ROC-AUC={metrics['roc_auc']:.3f}, "
+            f"AP={metrics['average_precision']:.3f}, F1={metrics['f1']:.3f}"
+        )
     print(f"Machine-readable output: {output_path}")
-    print("Do not interpret these values as clinical performance.")
+    print("Do not interpret these values as patient-data model performance.")
 
 
 if __name__ == "__main__":

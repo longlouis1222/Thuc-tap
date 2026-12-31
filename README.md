@@ -60,17 +60,18 @@ python src/data/dataset_audit.py
 
 ## Synthetic MVP demo (khong phai ket qua nghien cuu)
 
-Chay demo kiem thu pipeline mo hinh bang chuoi dau hieu sinh ton duoc sinh trong bo nho:
+Chay demo so sanh pipeline du bao bien co synthetic trong 6 gio tiep theo tu 24 gio quan sat:
 
 ```powershell
 python src\demo\synthetic_mvp.py
 ```
 
-- Du lieu co the tai tao bang seed; target `demo_target` la nhan synthetic, khong phai MechVent, tu vong hay bien co benh nhan.
-- Cac phan phoi va xu huong duoc quy dinh minh hoa trong code, khong hieu chinh theo phan phoi benh nhan Challenge 2012/MIMIC-IV.
-- Demo tao dac trung theo tung benh nhan, tach train/test theo benh nhan va fit Logistic Regression.
+- Du lieu co the tai tao bang seed; target `synthetic_event_6h` la bien co tu sinh, khong phai MechVent, tu vong hay outcome benh nhan.
+- Cac phan phoi va xu huong duoc quy dinh minh hoa trong code, khong hieu chinh theo phan phoi Challenge 2012/MIMIC-IV.
+- So sanh Logistic Regression tren current value, Logistic Regression tren temporal features (mean/std/slope), va Random Forest tren temporal features.
+- Chia train/holdout theo doi tuong (75/25), tranh tach cac gio cua cung mot doi tuong vao ca hai tap.
 - Lenh tinh metric tren synthetic holdout va ghi vao `reports/synthetic_mvp/synthetic_demo_metrics.json`.
-- Cac metric nay phu thuoc hoan toan vao quy tac sinh nhan synthetic; chi minh hoa pipeline, khong do hieu nang tren du lieu benh nhan.
+- Cac metric phu thuoc vao quy tac sinh nhan synthetic; chi minh hoa pipeline, khong do hieu nang tren du lieu benh nhan.
 - Khong trich dan ket qua demo nay nhu bang chung ve hieu nang du bao hoac hieu qua lam sang.
 - Cai dat them dependency `scikit-learn` tu `requirements.txt`.
 - Chay unit test: `python -m unittest discover -s tests`.

@@ -2,7 +2,7 @@
 
 ## Khuyến nghị
 
-Nộp báo cáo theo nội dung đã hoàn thiện và ghi minh bạch rằng MIMIC-IV không truy cập được trong phạm vi nộp hiện tại. Không thay đổi tên đề tài, RQ1–RQ4 hoặc Outcome để chạy mô hình nhanh.
+Nộp báo cáo với mô tả rõ MIMIC-IV vẫn đang chờ phê duyệt và là định hướng thực nghiệm tương lai; chưa có kết quả MIMIC-IV trong báo cáo hiện tại. Không thay đổi tên đề tài, RQ1–RQ4 hoặc Outcome để chạy mô hình nhanh.
 
 ## Tái lập sau khi clone
 
@@ -39,15 +39,15 @@ Nộp báo cáo theo nội dung đã hoàn thiện và ghi minh bạch rằng MI
 - Dừng dự báo khởi phát thở máy trên Challenge 2012.
 - Không thay Outcome bằng tử vong trong viện.
 - Không gộp MechVent với In-hospital death.
-- Không báo cáo metric, SHAP hoặc cảnh báo giả.
-- Outcome tổng hợp chưa được kiểm chứng vì MIMIC-IV không sử dụng được trong phạm vi báo cáo; không thay thế bằng outcome không tương đương trên Challenge 2012.
+- Không báo cáo metric, SHAP hoặc cảnh báo synthetic như kết quả lâm sàng.
+- Outcome tổng hợp chưa được kiểm chứng vì quyền MIMIC-IV vẫn đang chờ phê duyệt; giữ đây là hướng nghiên cứu tương lai, không thay bằng outcome không tương đương trên Challenge 2012.
 
 ## Nội dung cần nộp
 
 1. [Bản Word cập nhật theo bố cục báo cáo hiện có](Bao_cao_TTTN_MIMIC_IV_cap_nhat_31_12_2026.docx).
 2. Phần cơ sở lý thuyết và phương pháp.
 3. Phần dataset audit Challenge 2012 và GATE 1.
-4. Phần hạn chế do không truy cập được MIMIC-IV trong phạm vi nộp hiện tại.
+4. Phần hạn chế: MIMIC-IV đang chờ phê duyệt; thực nghiệm trên bộ dữ liệu này là hướng phát triển tương lai.
 5. Mã audit, bảng thống kê và nhật ký chạy.
 
 Trước khi nộp, mở bản Word trong Microsoft Word, cập nhật mục lục/số trang nếu có, kiểm tra hình thức theo mẫu chính thức của Khoa và lưu lại.
@@ -57,8 +57,17 @@ Trước khi nộp, mở bản Word trong Microsoft Word, cập nhật mục l�
 ## MVP kỹ thuật synthetic
 
 - `src/demo/synthetic_mvp.py` là demo kỹ thuật dùng chuỗi dấu hiệu sinh tồn synthetic có thể tái lập.
-- Target `demo_target` được sinh từ biến synthetic tiềm ẩn, không phải outcome lâm sàng. Dữ liệu được quy định minh họa trong code, không hiệu chỉnh theo phân phối Challenge 2012/MIMIC-IV.
-- Kết quả JSON: `reports/synthetic_mvp/synthetic_demo_metrics.json`; accuracy 0.730, ROC-AUC 0.798, Average Precision 0.812, precision 0.727, recall 0.769, F1 0.748. Đây là số liệu synthetic-only, phụ thuộc cơ chế sinh dữ liệu và không ước lượng hiệu năng lâm sàng.
+- Dùng 24 giờ quan sát để dự báo `synthetic_event_6h` trong horizon mô phỏng 6 giờ; nhãn được sinh từ latent risk, không phải outcome lâm sàng và dữ liệu không hiệu chỉnh theo Challenge 2012/MIMIC-IV.
+- So sánh 3 cấu hình trên cùng stratified subject-level holdout (800 đối tượng; 600 train/200 test):
+
+| Cấu hình synthetic | Accuracy | ROC-AUC | Average Precision | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|---:|
+| Logistic Regression – current-value | 0.785 | 0.723 | 0.557 | 0.643 | 0.353 | 0.456 |
+| Logistic Regression – temporal features | 0.775 | 0.724 | 0.558 | 0.600 | 0.353 | 0.444 |
+| Random Forest – temporal features | 0.730 | 0.735 | 0.566 | 0.477 | 0.608 | 0.534 |
+
+- Synthetic holdout gồm 200 đối tượng (51 dương, 149 âm); cohort gồm 205 nhãn dương và 595 nhãn âm.
+- Kết quả JSON: `reports/synthetic_mvp/synthetic_demo_metrics.json`; có thêm Accuracy, Precision và Recall cho từng cấu hình. Các số chỉ phản ánh cơ chế mô phỏng, không ước lượng hiệu năng lâm sàng.
 - Demo không thay thế dữ liệu Challenge 2012 hoặc MIMIC-IV và không làm thay đổi kết luận GATE 1.
-- 3 unit test và CLI đã chạy thành công trong virtual environment sạch Windows/Python 3.12.10 và trên Python 3.14.5; resolver dry-run cho Python 3.10 chọn dependency tương thích. Linux/macOS chưa kiểm thử.
-- Mục 3.1.9 mô tả kiểm thử synthetic; mục 3.5.3 đã được đồng bộ, nêu metric synthetic và khẳng định rõ chúng không phải kết quả trên bệnh nhân. Không đưa các metric này vào phần đánh giá mô hình lâm sàng ở mục 3.2.
+- 3 unit test và CLI đã chạy thành công trên Windows/Python 3.12.10 và Python 3.14.5; Linux/macOS chưa kiểm thử.
+- Bản Word hiện đang ghi kết quả MVP phiên bản trước (400 đối tượng và một LR). Cần thay nội dung synthetic ở mục 3.1.9 và 3.5.3 bằng kết quả ba cấu hình mới; chỉ trình bày như kiểm thử synthetic, không đưa vào đánh giá mô hình lâm sàng ở mục 3.2.

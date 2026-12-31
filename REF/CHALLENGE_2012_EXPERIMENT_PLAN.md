@@ -5,7 +5,7 @@
 > **Deadline báo cáo hiện tại:** 31/12/2026
 > **Trạng thái tổng thể:** `BLOCKED_BY_GATE_1`  
 > **Dataset giai đoạn 1:** PhysioNet/Computing in Cardiology Challenge 2012  
-> **Dataset dự kiến giai đoạn 2:** MIMIC-IV (không thể sử dụng trong phạm vi báo cáo hiện tại)
+> **Dataset dự kiến giai đoạn 2:** MIMIC-IV (quyền truy cập đang chờ phê duyệt; định hướng thực nghiệm tương lai)
 > **Cập nhật:** 30/12/2026 – Giai đoạn 0 hoàn tất; Dataset Audit Challenge 2012 hoàn tất nhưng GATE 1 không đạt. Đã chạy Synthetic MVP riêng để kiểm tra kỹ thuật; không dùng kết quả mô phỏng làm bằng chứng lâm sàng.
 
 ---
@@ -469,6 +469,18 @@ Không xóa lịch sử cập nhật cũ. Nếu thay đổi phương pháp, ghi 
 - **DOCX:** Đã lưu; metadata Word ghi 119 trang. Trường mục lục tự động còn tồn tại.
 - **Quyết định:** Nội dung phần trạng thái thực nghiệm và hạn chế đã nhất quán; synthetic metrics chỉ là kiểm thử minh họa, không thay đổi kết luận GATE 1.
 - **Bước tiếp theo:** Commit và đẩy bản DOCX đã rà soát cùng nhật ký cập nhật.
+
+### Log 016 – Mở rộng MVP thành so sánh dự báo synthetic theo thời gian
+
+- **Ngày:** 31/12/2026
+- **Trạng thái tổng thể:** `BLOCKED_BY_GATE_1`
+- **Tác vụ đã thực hiện:** Thay demo fit/predict đơn lẻ bằng cohort synthetic tái lập: dùng 24 giờ quan sát để dự báo nhãn biến cố synthetic trong horizon 6 giờ; so sánh LR current-value, LR temporal features (mean/std/slope) và Random Forest temporal features.
+- **Thiết kế chia dữ liệu:** 800 đối tượng synthetic; stratified holdout theo đối tượng 600 train / 200 test; 205 nhãn dương tổng thể, trong đó 51 dương ở holdout.
+- **Kết quả synthetic holdout:** LR current-value ROC-AUC 0.723, AP 0.557, F1 0.456; LR temporal ROC-AUC 0.724, AP 0.558, F1 0.444; RF temporal ROC-AUC 0.735, AP 0.566, F1 0.534.
+- **Đầu ra:** `reports/synthetic_mvp/synthetic_demo_metrics.json`.
+- **Giới hạn:** Outcome được sinh từ latent synthetic risk; không hiệu chỉnh theo Challenge 2012/MIMIC-IV. Không xem các metric là hiệu năng lâm sàng hoặc kết luận temporal features tốt hơn trên bệnh nhân. GATE 1 vẫn không đạt.
+- **Kiểm chứng:** 3 unit test và CLI đạt trên Windows/Python 3.12 và 3.14; cùng seed tạo cùng metric trong hai môi trường.
+- **Bước tiếp theo:** Cập nhật phần mô tả synthetic trong DOCX để phản ánh đúng 3 cấu hình và ghi rõ kết quả chỉ thuộc mô phỏng; giữ MIMIC-IV là hướng tương lai đang chờ phê duyệt.
 
 ### Log 011 – Tạo MVP kỹ thuật bằng dữ liệu synthetic
 

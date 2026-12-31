@@ -1,32 +1,58 @@
 {
   "scope": "synthetic_only",
-  "data": {
-    "n_synthetic_subjects": 400,
-    "hours_per_subject": 24,
-    "seed": 42
-  },
   "generation": {
-    "method": "hand-specified synthetic vital trends and a stochastic latent-risk label",
+    "method": "hand-specified synthetic vital-sign trajectories; future-window event label sampled from latent synthetic risk",
     "calibration": "not calibrated to Challenge 2012 or MIMIC-IV patient distributions"
   },
   "target": {
-    "name": "demo_target",
-    "definition": "stochastic label generated from a latent synthetic variable; not a clinical outcome"
+    "name": "synthetic_event_6h",
+    "definition": "synthetic event sampled for the prediction horizon; not a clinical outcome"
   },
-  "model": "StandardScaler + LogisticRegression",
+  "feature_sets": {
+    "current_value": "last observed value in the observation window",
+    "temporal_features": "mean, standard deviation, and linear slope over the observation window"
+  },
+  "models": {
+    "logistic_regression_current_value": {
+      "accuracy": 0.785,
+      "roc_auc": 0.723253059613107,
+      "average_precision": 0.557400215605183,
+      "precision": 0.6428571428571429,
+      "recall": 0.35294117647058826,
+      "f1": 0.45569620253164556
+    },
+    "logistic_regression_temporal_features": {
+      "accuracy": 0.775,
+      "roc_auc": 0.7235162521384393,
+      "average_precision": 0.5578772040965609,
+      "precision": 0.6,
+      "recall": 0.35294117647058826,
+      "f1": 0.4444444444444444
+    },
+    "random_forest_temporal_features": {
+      "accuracy": 0.73,
+      "roc_auc": 0.7347019344650613,
+      "average_precision": 0.566097021942937,
+      "precision": 0.47692307692307695,
+      "recall": 0.6078431372549019,
+      "f1": 0.5344827586206896
+    }
+  },
+  "data": {
+    "n_synthetic_subjects": 800,
+    "observation_window_hours": 24,
+    "prediction_horizon_hours": 6,
+    "seed": 42,
+    "positive_subjects": 205,
+    "negative_subjects": 595
+  },
   "split": {
-    "method": "stratified subject-level split",
-    "train_subjects": 300,
-    "test_subjects": 100
+    "method": "stratified subject-level holdout",
+    "train_subjects": 600,
+    "test_subjects": 200,
+    "test_positive_subjects": 51,
+    "test_negative_subjects": 149
   },
-  "metric_scope": "synthetic holdout only; not clinical model performance",
-  "metrics": {
-    "accuracy": 0.73,
-    "roc_auc": 0.7984775641025641,
-    "average_precision": 0.8116681359842354,
-    "precision": 0.7272727272727273,
-    "recall": 0.7692307692307693,
-    "f1": 0.7476635514018691
-  },
-  "interpretation": "Software demonstration only. These metrics do not estimate clinical predictive performance, are not calibrated to patient data, and must not be presented as patient-data results."
+  "metric_scope": "synthetic subject-level holdout only; not clinical performance",
+  "interpretation": "Software demonstration only. Results depend on the synthetic generator and do not estimate clinical predictive performance or answer clinical research questions."
 }
