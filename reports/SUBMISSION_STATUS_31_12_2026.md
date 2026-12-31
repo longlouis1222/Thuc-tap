@@ -7,7 +7,7 @@ Nộp báo cáo trong phạm vi nghiên cứu phương pháp và Synthetic MVP k
 ## Đánh giá mức độ hoàn thiện
 
 - Đã hoàn thành: cơ sở lý luận và thiết kế phương pháp; Dataset Audit Challenge 2012; kết luận GATE 1; Synthetic MVP tái lập với 800 đối tượng, ba cấu hình, chia holdout theo đối tượng, metric và bảng cohort đã chuẩn bị; kiểm thử CLI/unit test.
-- Đã bổ sung vào bản Word: bảng kết quả Synthetic MVP thay cho bảng trống; các bảng trạng thái được phân biệt theo dữ liệu synthetic và lâm sàng; kết luận nêu rõ đầu ra hoàn thành, quyết định dừng nhánh nhãn không hợp lệ và lộ trình tiếp theo.
+- Đã bổ sung vào bản Word: bảng kết quả Synthetic MVP thay cho bảng trống; bảng nguồn dữ liệu phân biệt MIMIC-IV đang chờ phê duyệt, Challenge 2012 chỉ dùng audit và dữ liệu synthetic chỉ dùng kiểm thử kỹ thuật; loại bỏ các mô tả cũ không có đầu ra tái lập về Challenge 2019/MIMIC-IV Demo.
 - Chưa đạt phạm vi nghiên cứu lâm sàng: MIMIC-IV đang chờ phê duyệt, Challenge 2012 không qua GATE 1; do đó không có đánh giá trên bệnh nhân, SHAP lâm sàng, chỉ số cảnh báo theo sự kiện hoặc nguyên mẫu clinical đã kiểm chứng.
 - Kết luận nộp bài: có thể trình bày như một báo cáo phương pháp kèm kiểm thử kỹ thuật synthetic có giới hạn rõ ràng. Nếu tiêu chí chấm bắt buộc có kết quả mô hình trên bệnh nhân, yêu cầu đó chưa được đáp ứng và không thể thay bằng metric synthetic.
 
@@ -58,6 +58,7 @@ Nộp báo cáo trong phạm vi nghiên cứu phương pháp và Synthetic MVP k
 3. Phần dataset audit Challenge 2012 và GATE 1.
 4. Phần hạn chế: MIMIC-IV đang chờ phê duyệt; thực nghiệm trên bộ dữ liệu này là hướng phát triển tương lai.
 5. Mã audit, bảng thống kê và nhật ký chạy.
+6. Mã Synthetic MVP, `synthetic_demo_metrics.json` và `prepared_synthetic_cohort.csv`, kèm nhãn rõ đây là đầu ra synthetic-only, không phải bằng chứng trên bệnh nhân.
 
 Trước khi nộp, mở bản Word trong Microsoft Word, cập nhật mục lục/số trang nếu có, kiểm tra hình thức theo mẫu chính thức của Khoa và lưu lại.
 

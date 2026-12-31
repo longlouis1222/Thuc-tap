@@ -603,6 +603,18 @@ Không xóa lịch sử cập nhật cũ. Nếu thay đổi phương pháp, ghi 
 - **Quyết định:** Báo cáo được chốt trong phạm vi nghiên cứu phương pháp và kiểm thử kỹ thuật synthetic, không mô tả là nghiên cứu đã xác nhận hiệu quả lâm sàng. GATE 1 và trạng thái chờ phê duyệt MIMIC-IV không thay đổi.
 - **Bước tiếp theo:** Mở Word rà soát hình thức, cập nhật mục lục/số trang nếu cần; nộp cùng mô tả rõ đây là MVP kỹ thuật, không phải kết quả lâm sàng.
 
+### Log 020 – Đối chiếu nguồn dữ liệu với đầu ra có thể tái lập
+
+- **Ngày:** 31/12/2026
+- **Trạng thái trước:** `BLOCKED_BY_GATE_1`
+- **Trạng thái sau:** `BLOCKED_BY_GATE_1`
+- **Tác vụ đã thực hiện:** Rà soát các mô tả nguồn dữ liệu trong DOCX với mã và đầu ra đang có trong repository; sửa bảng nguồn dữ liệu thành MIMIC-IV (dự kiến, đang chờ phê duyệt), Challenge 2012 (Dataset Audit) và Synthetic MVP (kiểm thử kỹ thuật).
+- **Kết quả:** Loại bỏ mô tả cũ khiến người đọc hiểu rằng PhysioNet Challenge 2019 hoặc MIMIC-IV Demo đã tạo kết quả trong báo cáo; làm rõ không có metric bệnh nhân và synthetic không phải bằng chứng lâm sàng.
+- **Kiểm chứng:** DOCX là gói ZIP/XML hợp lệ; trường mục lục tự động còn tồn tại; bảng nguồn dữ liệu và metric Synthetic MVP được kiểm tra lại.
+- **Giới hạn:** Chưa kiểm tra trực quan bố cục/phân trang trong Word sau lần sửa nội dung này.
+- **Quyết định:** Giữ GATE 1 không đạt và quyền truy cập MIMIC-IV ở trạng thái chờ phê duyệt; không thay thế outcome hoặc nguồn dữ liệu để tạo kết quả lâm sàng.
+- **Bước tiếp theo:** Mở Word, cập nhật mục lục/số trang và rà soát theo mẫu chính thức của Khoa trước khi nộp.
+
 ### Mẫu log cho lần cập nhật tiếp theo
 
 ```text
