@@ -6,7 +6,7 @@
 > **Trạng thái tổng thể:** `BLOCKED_BY_GATE_1`  
 > **Dataset giai đoạn 1:** PhysioNet/Computing in Cardiology Challenge 2012  
 > **Dataset dự kiến giai đoạn 2:** MIMIC-IV (quyền truy cập đang chờ phê duyệt; định hướng thực nghiệm tương lai)
-> **Cập nhật:** 30/12/2026 – Giai đoạn 0 hoàn tất; Dataset Audit Challenge 2012 hoàn tất nhưng GATE 1 không đạt. Đã chạy Synthetic MVP riêng để kiểm tra kỹ thuật; không dùng kết quả mô phỏng làm bằng chứng lâm sàng.
+> **Cập nhật:** 31/12/2026 – Dataset Audit Challenge 2012 hoàn tất nhưng GATE 1 không đạt. Synthetic MVP đã chạy ba cấu hình trên 800 đối tượng mô phỏng; báo cáo đã chốt kết quả kỹ thuật và ranh giới kết luận. Giai đoạn kiểm chứng lâm sàng vẫn bị chặn bởi GATE 1 và quyền MIMIC-IV đang chờ phê duyệt.
 
 ---
 
@@ -590,6 +590,18 @@ Không xóa lịch sử cập nhật cũ. Nếu thay đổi phương pháp, ghi 
 - **Giới hạn:** Chưa kiểm tra hiển thị, phân trang hoặc cập nhật mục lục bằng Word sau khi sửa.
 - **Quyết định:** GATE 1 tiếp tục không đạt; MIMIC-IV vẫn chờ phê duyệt; không có kết quả hiệu năng trên bệnh nhân.
 - **Bước tiếp theo:** Mở DOCX trong Word để rà soát bố cục cuối cùng trước khi nộp.
+
+### Log 019 – Chốt kết quả MVP và phạm vi báo cáo
+
+- **Ngày:** 31/12/2026
+- **Trạng thái trước:** `BLOCKED_BY_GATE_1`
+- **Trạng thái sau:** `BLOCKED_BY_GATE_1`
+- **Tác vụ đã thực hiện:** Thay bảng kết quả trống bằng kết quả ba cấu hình Synthetic MVP; cập nhật trạng thái các thí nghiệm, SHAP, cảnh báo và nguyên mẫu theo phạm vi thực tế; gỡ hai bảng mẫu kết quả chưa có dữ liệu khỏi phần phương pháp; viết lại kết luận để nêu rõ đầu ra đã hoàn thành và giới hạn lâm sàng.
+- **Kết quả:** Báo cáo ghi nhận Dataset Audit 4.000 RecordID, GATE 1 không đạt, Synthetic MVP 800 đối tượng/600-200 holdout và ba cấu hình có metric; các metric được gắn nhãn synthetic-only. Không có metric bệnh nhân, SHAP lâm sàng hoặc alert-level result.
+- **Kiểm chứng:** DOCX mở được như gói ZIP/XML hợp lệ; trường mục lục tự động còn tồn tại; các bảng trạng thái/kết quả đã được đọc lại và đối chiếu với metric MVP.
+- **Giới hạn:** Chưa kiểm tra trực quan bố cục và phân trang bằng Word sau khi cập nhật.
+- **Quyết định:** Báo cáo được chốt trong phạm vi nghiên cứu phương pháp và kiểm thử kỹ thuật synthetic, không mô tả là nghiên cứu đã xác nhận hiệu quả lâm sàng. GATE 1 và trạng thái chờ phê duyệt MIMIC-IV không thay đổi.
+- **Bước tiếp theo:** Mở Word rà soát hình thức, cập nhật mục lục/số trang nếu cần; nộp cùng mô tả rõ đây là MVP kỹ thuật, không phải kết quả lâm sàng.
 
 ### Mẫu log cho lần cập nhật tiếp theo
 

@@ -2,7 +2,14 @@
 
 ## Khuyến nghị
 
-Nộp báo cáo với mô tả rõ MIMIC-IV vẫn đang chờ phê duyệt và là định hướng thực nghiệm tương lai; chưa có kết quả MIMIC-IV trong báo cáo hiện tại. Không thay đổi tên đề tài, RQ1–RQ4 hoặc Outcome để chạy mô hình nhanh.
+Nộp báo cáo trong phạm vi nghiên cứu phương pháp và Synthetic MVP kỹ thuật, nêu rõ MIMIC-IV vẫn đang chờ phê duyệt và chưa có kết quả trên bệnh nhân. Không trình bày báo cáo này như một nghiên cứu đã xác nhận hiệu quả lâm sàng. Không thay đổi tên đề tài, RQ1–RQ4 hoặc Outcome để chạy mô hình nhanh.
+
+## Đánh giá mức độ hoàn thiện
+
+- Đã hoàn thành: cơ sở lý luận và thiết kế phương pháp; Dataset Audit Challenge 2012; kết luận GATE 1; Synthetic MVP tái lập với 800 đối tượng, ba cấu hình, chia holdout theo đối tượng, metric và bảng cohort đã chuẩn bị; kiểm thử CLI/unit test.
+- Đã bổ sung vào bản Word: bảng kết quả Synthetic MVP thay cho bảng trống; các bảng trạng thái được phân biệt theo dữ liệu synthetic và lâm sàng; kết luận nêu rõ đầu ra hoàn thành, quyết định dừng nhánh nhãn không hợp lệ và lộ trình tiếp theo.
+- Chưa đạt phạm vi nghiên cứu lâm sàng: MIMIC-IV đang chờ phê duyệt, Challenge 2012 không qua GATE 1; do đó không có đánh giá trên bệnh nhân, SHAP lâm sàng, chỉ số cảnh báo theo sự kiện hoặc nguyên mẫu clinical đã kiểm chứng.
+- Kết luận nộp bài: có thể trình bày như một báo cáo phương pháp kèm kiểm thử kỹ thuật synthetic có giới hạn rõ ràng. Nếu tiêu chí chấm bắt buộc có kết quả mô hình trên bệnh nhân, yêu cầu đó chưa được đáp ứng và không thể thay bằng metric synthetic.
 
 ## Tái lập sau khi clone
 
